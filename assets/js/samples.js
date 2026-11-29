@@ -1,5 +1,5 @@
 // Offline story gallery.
-  const samples=[
+  export const samples=[
     {id:'sample-lina',title:'Lina and the Lantern of Kindness',topic:'Kindness',language:'English',ageGroup:'6-8',characters:[{name:'Lina',avatar:'👧',relation:'child',age:'7',personality:'curious and gentle'}],moral:'A small act of kindness can help everyone find their way.',pages:[
       {emoji:'🏮',text:'Lina loved the lanterns that floated above Moonberry Village. Each evening, she counted them from her window. One night, the brightest lantern winked and drifted toward the forest.'},
       {emoji:'🦊',text:'At the forest gate, Lina found a little fox sitting alone. “I cannot find the path home,” the fox whispered. Lina held out her lantern and said, “We can look together.”'},
@@ -41,4 +41,4 @@
       {emoji:'🌟',text:'That night, Aya hung the dombra gently by the doorway. She knew the instrument held more than music. It held the stories they could share together.'}
     ]}
   ];
-  const sampleSubtitles=['A little light can go a long way','The music of telling the truth','A garden made happier together','A melody across the steppe'];
+  export const sampleSubtitles=['A little light can go a long way','The music of telling the truth','A garden made happier together','A melody across the steppe'];

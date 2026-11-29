@@ -4,4 +4,7 @@
 .vercel/
 node_modules/
 test/
+playwright.config.cjs
+playwright-report/
+test-results/
 README.md

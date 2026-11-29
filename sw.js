@@ -1,10 +1,10 @@
 'use strict';
 
 const PREFIX = 'ertegy-soul-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const CORE = [
-  '/', '/index.html', '/manifest.webmanifest', '/assets/style.css', '/assets/app.js',
-  '/assets/book.js', '/assets/samples.js', '/assets/images/favicon.svg',
+  '/', '/index.html', '/manifest.webmanifest', '/assets/style.css',
+  '/assets/js/common.js', '/assets/js/wizard.js', '/assets/js/api.js', '/assets/js/scenes.js', '/assets/js/book.js', '/assets/js/narration.js', '/assets/js/library.js', '/assets/js/main.js', '/assets/js/samples.js', '/assets/images/favicon.svg',
   '/assets/images/moonlit-hills.svg', '/assets/images/icon-192.png',
   '/assets/images/icon-512.png', '/assets/sounds/page-turn.wav'
 ];

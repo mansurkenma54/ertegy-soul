@@ -27,7 +27,7 @@
     <header class="topbar">
       <a href="#top" class="brand" aria-label="Ertegy Soul home"><span class="brand-mark">✦</span><span>Ertegy <em>Soul</em></span></a>
       <nav class="nav-actions" aria-label="Main navigation">
-        <button class="nav-button" id="libraryNav" type="button" aria-label="My Library"><span class="nav-label">My Library</span> 📚 <span class="count" id="libraryCount">0</span></button>
+        <button class="nav-button" id="libraryNav" type="button"><span class="nav-label">My Library</span> <span aria-hidden="true">📚 <span class="count" id="libraryCount">0</span></span></button>
         <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light mode">☀</button>
       </nav>
     </header>
@@ -91,8 +91,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="print-pages" id="printPages" style="display:none"></div><div class="magic-overlay" id="magicOverlay" role="status" aria-live="polite" aria-hidden="true"><div class="magic-content"><div class="magic-orb">✦</div><h2 id="magicTitle">Writing your story…</h2><p id="magicMessage">Gathering moonbeams and brave ideas.</p><div class="magic-progress"><span></span></div></div></div>
-  <script src="/assets/samples.js" defer></script>
-  <script src="/assets/book.js" defer></script>
-  <script src="/assets/app.js" defer></script>
+  <script type="module" src="/assets/js/main.js"></script>
 </body>
 </html>
