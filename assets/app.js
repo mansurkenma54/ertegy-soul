@@ -187,6 +187,7 @@ const magicMessages = [
 ];
 function startMagic(rewrite = false) {
   busy = true;
+  if (isNarrating) stopNarration();
   $('.container').inert = true;
   $('.container').setAttribute('aria-busy', 'true');
   $('#magicTitle').textContent = rewrite ? 'Reimagining this page…' : 'Writing your story…';
@@ -399,8 +400,10 @@ function speakCurrentPage() {
   utterance.voice = voices.find(voice => voice.voiceURI === selected) || voices.find(voice => voice.lang.toLowerCase().startsWith(utterance.lang.slice(0, 2))) || null;
   utterance.onend = () => {
     if (!isNarrating || run !== narrationRun) return;
-    if ($('#autoAdvance').checked && pageIndex < story.pages.length - 1) flip(1);
-    else stopNarration();
+    if ($('#autoAdvance').checked && pageIndex < story.pages.length - 1) {
+      if (leaf) leaf.speechEnded = true;
+      else flip(1);
+    } else stopNarration();
   };
   utterance.onerror = event => {
     if (run !== narrationRun || ['interrupted', 'canceled'].includes(event.error)) return;
@@ -585,7 +588,6 @@ async function rewritePage(style) {
     const updated = normalizeStory(result, { characters: story.characters, topic: story.topic, language: story.language, ageGroup: story.ageGroup, length: story.pages.length });
     updated.id = story.id; updated.createdAt = story.createdAt;
     story = updated; renderPage(); renderPrintPages();
-    if (isNarrating) speakCurrentPage();
     const savedIndex = library.findIndex(item => item.id === story.id);
     if (savedIndex >= 0) { library[savedIndex] = story; saveLibrary(); }
     toast('Page updated!');

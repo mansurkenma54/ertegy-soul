@@ -100,7 +100,8 @@ function finishLeaf(commit) {
     if (commit) pageIndex = active.index;
     resetLeaf();
     renderPage();
-    if (isNarrating && (commit || $('#autoAdvance').checked)) speakCurrentPage();
+    if (isNarrating && commit) speakCurrentPage();
+    else if (isNarrating && active.speechEnded) flip(1);
   };
   active.frame = requestAnimationFrame(animate);
 }
