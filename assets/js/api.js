@@ -1,20 +1,18 @@
 import { isStory, uid } from './common.js';
 
 /** Sends story options to the same-origin API and aborts when its time budget expires. */
-export async function postStory(payload, timeout = 130000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch('/api/generate', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload), signal: controller.signal
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw Object.assign(new Error(data.error || 'The story studio is resting right now.'), { status: response.status });
-    }
-    return data;
-  } finally { clearTimeout(timer); }
+export async function postStory(payload, { signal, timeout = 130000 } = {}) {
+  const deadline = AbortSignal.timeout(timeout);
+  const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+  const response = await fetch('/api/generate', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload), signal: requestSignal
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw Object.assign(new Error(data.error || 'The story studio is resting right now.'), { status: response.status });
+  }
+  return data;
 }
 
 function hasExactName(text, name) {

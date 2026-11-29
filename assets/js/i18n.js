@@ -37,10 +37,10 @@ function translateDocument() {
     prior.set(node, {initial, rendered});
     if (rendered !== node.data) node.data = rendered;
   }
-  for (const node of document.querySelectorAll('[aria-label], [title], [placeholder]')) {
+  for (const node of document.querySelectorAll('[aria-label], [title], [placeholder], [alt]')) {
     if (node.closest(excluded)) continue;
     const entries = originalAttributes.get(node) || {};
-    for (const name of ['aria-label', 'title', 'placeholder']) {
+    for (const name of ['aria-label', 'title', 'placeholder', 'alt']) {
       const value = node.getAttribute(name);
       if (!value) continue;
       const initial = entries[name]?.rendered === value ? entries[name].initial : value;
@@ -77,7 +77,8 @@ export function bindI18n() {
   });
   observer.observe(document.body, {childList: true, characterData: true, subtree: true});
   const saved = readStorage(languageKey);
-  select.value = ['en', 'kk', 'ru'].includes(saved) ? saved : 'en';
+  const fallback = navigator.languages.map(tag => tag.split('-')[0]).find(language => ['en', 'kk', 'ru'].includes(language));
+  select.value = ['en', 'kk', 'ru'].includes(saved) ? saved : fallback || 'en';
   select.addEventListener('change', () => switchLanguage(select.value));
   if (select.value !== 'en') switchLanguage(select.value);
 }

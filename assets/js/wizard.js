@@ -1,8 +1,10 @@
-import { $, $$, el, state, avatars, toast, escapeHTML } from './common.js';
+import { $, $$, el, state, avatars, toast, escapeHTML, scrollToNode } from './common.js';
 import { postStory, normalizeStory } from './api.js';
 import { openStory } from './book.js';
 import { stopNarration } from './narration.js';
 import { parentError, recordStory } from './parent.js';
+import { offlineStory, canReadOffline } from './offline.js';
+import { icon } from './icons.js';
 
 export function setStatus(message, kind = '') {
   const box = $('#formStatus');
@@ -16,9 +18,9 @@ export function addCharacter(data = {}) {
   const used = $$('.character-avatar').map(field => field.value);
   const defaultAvatar = avatars.find(avatar => !used.includes(avatar));
   const card = el('div', 'character-card');
-  card.innerHTML = `<div class="character-card-head"><strong>${count ? `✧ Supporting character ${count + 1}` : '✦ Main character'}</strong>${count ? '<button type="button" class="remove-character">Remove</button>' : ''}<button type="button" class="store-character">Save character</button></div>
+  card.innerHTML = `<div class="character-card-head"><strong>${count ? `✧ Supporting character ${count + 1}` : '✦ Main character'}</strong>${count ? '<button type="button" class="remove-character">Remove</button>' : ''}<button type="button" class="store-character">${icon("bookmark")}<span>Save character</span></button></div>
     <div class="character-avatar-row"><span class="avatar-preview" aria-hidden="true">${escapeHTML(data.avatar || defaultAvatar)}</span><div class="field"><label>Choose an avatar</label><select class="character-avatar" aria-label="Character avatar">${avatars.map(avatar => `<option value="${avatar}">${avatar}</option>`).join('')}</select></div></div>
-    <div class="field-grid"><div class="field"><label>Name</label><input class="character-name" type="text" maxlength="40" placeholder="e.g. Lina" required></div><div class="field"><label>Who are they?</label><input class="character-relation" type="text" maxlength="45" placeholder="e.g. my child" required></div><div class="field"><label>Age</label><input class="character-age" type="number" min="1" max="120" placeholder="e.g. 7" required></div><div class="field full"><label>Personality, in a few words</label><textarea class="character-personality" maxlength="180" placeholder="e.g. curious, gentle, loves animals" required></textarea></div></div>`;
+    <div class="field-grid"><div class="field"><label>Name</label><input class="character-name" type="text" maxlength="40" placeholder="e.g. Lina" required></div><div class="field"><label>Who are they?</label><input class="character-relation" type="text" list="relationshipHints" maxlength="45" placeholder="e.g. my child" required></div><div class="field"><label>Age</label><input class="character-age" type="number" min="1" max="120" placeholder="e.g. 7" required></div><div class="field full"><label>Personality, in a few words</label><textarea class="character-personality" maxlength="180" placeholder="e.g. curious, gentle, loves animals" required></textarea></div></div>`;
   $('.character-name', card).value = data.name || '';
   $('.character-relation', card).value = data.relation || '';
   $('.character-age', card).value = data.age || '';
@@ -73,13 +75,26 @@ export function getCharacters() {
   }));
 }
 
+function invalidField(field, message) {
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', 'formStatus');
+  setStatus(message, 'error');
+  field.focus();
+  return false;
+}
 export function validateStep(step) {
+  for (const field of $$('[aria-invalid="true"]', $('#storyForm'))) {
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
   if (step === 0) {
     for (const card of $$('.character-card', $('#characters'))) {
       for (const field of $$('input,textarea', card)) {
         if (!field.value.trim() || !field.checkValidity()) {
-          setStatus('Please complete each hero’s name, relationship, age, and personality.', 'error');
-          field.focus(); return false;
+          return invalidField(field, 'Please complete each hero’s name, relationship, age, and personality.');
+        }
+        if (field.classList.contains('character-name') && !/^[\p{L}\p{M}][\p{L}\p{M}\p{N} .’'\-]*$/u.test(field.value.trim())) {
+          return invalidField(field, 'Use letters, spaces, apostrophes or hyphens in a character name.');
         }
       }
     }
@@ -87,34 +102,50 @@ export function validateStep(step) {
   if (step === 1) {
     const field = $('#topic');
     if (!field.value.trim() || field.value.trim().length < 2) {
-      setStatus('Choose a value or write a topic with at least two letters.', 'error');
-      field.focus(); return false;
+      return invalidField(field, 'Choose a value or write a topic with at least two letters.');
     }
     if (!/^[A-Za-z][A-Za-z\s,'’.&-]*$/.test(field.value.trim())) {
-      setStatus('Please write your topic in English.', 'error');
-      field.focus(); return false;
+      return invalidField(field, 'Please write your topic in English.');
     }
   }
   setStatus(''); return true;
 }
 
+let furthestStep = 0;
+
 export function showStep(step, focusHeading = false) {
   state.wizardStep = Math.max(0, Math.min(2, step));
-  $$('.wizard-panel').forEach((panel, index) => panel.classList.toggle('active', index === state.wizardStep));
+  furthestStep = Math.max(furthestStep, state.wizardStep);
+  $$('.wizard-panel').forEach((panel, index) => {
+    panel.hidden = index !== state.wizardStep;
+    panel.classList.toggle('active', !panel.hidden);
+  });
   $$('.wizard-step').forEach((item, index) => {
     item.classList.toggle('active', index === state.wizardStep);
     item.classList.toggle('done', index < state.wizardStep);
     item.setAttribute('aria-current', index === state.wizardStep ? 'step' : 'false');
+    item.disabled = index === state.wizardStep || index > furthestStep;
   });
   $('#wizardBack').hidden = state.wizardStep === 0;
   $('#wizardNext').hidden = state.wizardStep === 2;
   $('#generateButton').hidden = state.wizardStep !== 2;
+  $('#offlineButton').hidden = state.wizardStep !== 2;
   setStatus('');
   if (focusHeading) {
     const heading = $('.wizard-panel.active h3');
     heading.tabIndex = -1;
-    heading.focus();
+    heading.focus({ preventScroll: true });
+    scrollToNode($('#storyForm'));
   }
+}
+
+export function jumpToStep(target) {
+  if (target > furthestStep) return;
+  for (let index = state.wizardStep; index < target; index++) {
+    showStep(index);
+    if (!validateStep(index)) return;
+  }
+  showStep(target, true);
 }
 
 export function updateChips() {
@@ -135,8 +166,12 @@ const magicMessages = [
   'Finding a kind and meaningful ending.'
 ];
 
+let writing;
+let writingOpener;
 export function startMagic(rewrite = false) {
   state.busy = true;
+  writing = new AbortController();
+  writingOpener = document.activeElement;
   if (state.isNarrating) stopNarration();
   $('.container').inert = true;
   $('.container').setAttribute('aria-busy', 'true');
@@ -146,7 +181,11 @@ export function startMagic(rewrite = false) {
   $('#magicOverlay').classList.add('show');
   $('#magicOverlay').setAttribute('aria-hidden', 'false');
   loadingTimer = setInterval(() => { index = (index + 1) % magicMessages.length; $('#magicMessage').textContent = magicMessages[index]; }, 2600);
+  $('#cancelMagic').focus({ preventScroll: true });
+  return writing.signal;
 }
+
+export function cancelWriting() { writing?.abort(); }
 
 export function stopMagic() {
   state.busy = false;
@@ -155,10 +194,13 @@ export function stopMagic() {
   clearInterval(loadingTimer);
   $('#magicOverlay').classList.remove('show');
   $('#magicOverlay').setAttribute('aria-hidden', 'true');
+  if (writingOpener?.isConnected) writingOpener.focus({ preventScroll: true });
+  writing = undefined;
+  writingOpener = undefined;
 }
 
 /** Validates the wizard and opens a new story when generation succeeds. */
-export async function generateStory(event) {
+export async function generateStory(event, useOffline = false) {
   event.preventDefault();
   if (state.wizardStep !== 2) { if (validateStep(state.wizardStep)) showStep(state.wizardStep + 1, true); return; }
   if (state.busy) return;
@@ -174,28 +216,32 @@ export async function generateStory(event) {
   };
   const restricted = parentError(meta.topic);
   if (restricted) { setStatus(restricted, 'error'); return; }
-  const button = $('#generateButton');
-  button.disabled = true;
-  setStatus(''); startMagic();
+  const signal = useOffline ? null : startMagic();
   try {
-    const result = await postStory(meta);
-    stopMagic();
-    const story = normalizeStory(result, meta);
+    let story;
+    if (useOffline) story = offlineStory(meta);
+    else {
+      let result;
+      try { result = await postStory(meta, { signal }); }
+      catch (error) {
+        if (signal.aborted) return;
+        if (!canReadOffline(error)) throw error;
+        story = offlineStory(meta);
+      }
+      story ||= normalizeStory(result, meta);
+    }
+    if (state.busy) stopMagic();
     recordStory();
     openStory(story);
-    toast('Your story is ready!');
+    toast(story.source === 'offline' ? 'Your offline story is ready!' : 'Your story is ready!');
   } catch (error) {
-    stopMagic();
-    const message = error.name === 'AbortError' ? 'The story took too long. ' :
-      error.status === 400 || error.status === 429 ? error.message + ' ' :
-        'A personalized story is unavailable right now. ';
+    if (state.busy) stopMagic();
     const samplesLink = el('a', '', 'Read a sample story');
     samplesLink.href = '#samples';
     setStatus('', 'error');
-    $('#formStatus').append(message, samplesLink, '.');
+    $('#formStatus').append(error.message + ' ', samplesLink, '.');
     samplesLink.focus({ preventScroll: true });
   } finally {
-    button.disabled = false;
     if (state.busy) stopMagic();
   }
 }

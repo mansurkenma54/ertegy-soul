@@ -30,6 +30,7 @@ export function bindProfiles() {
     list.unshift(profile);
     if (!writeStorage(key, JSON.stringify(list.slice(0, 20)))) { toast('This browser could not save a character.'); return; }
     fillOptions();
+    $('.profile-shelf').open = true;
     toast('Character saved.');
   });
   $('#loadProfile').addEventListener('click', () => {

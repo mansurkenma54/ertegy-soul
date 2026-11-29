@@ -1,6 +1,7 @@
 import { $, el, state, isStory, toast, escapeHTML, LIBRARY_KEY, readStorage, writeStorage, uid } from './common.js';
 import { openStory, renderPrintPages } from './book.js';
-import { t } from './i18n.js';
+import { icon, labelIcon } from './icons.js';
+import { askAction } from './dialog.js';
 
 const linkKey = 'ertegy-soul-cloud-links-v1';
 let shareSnapshot = null;
@@ -21,7 +22,7 @@ export function saveLibrary() {
 
 export function updateFavoriteButton() {
   const saved = state.story && state.library.some(item => item.id === state.story.id);
-  $('#favoriteButton').textContent = saved ? '★ Saved' : '☆ Save';
+  labelIcon($('#favoriteButton'), saved ? 'check' : 'bookmark', saved ? 'Saved' : 'Save');
   $('#favoriteButton').setAttribute('aria-pressed', String(Boolean(saved)));
 }
 
@@ -37,7 +38,7 @@ export function renderLibrary() {
   $('#libraryCount').textContent = state.library.length;
   const grid = $('#libraryGrid');
   grid.innerHTML = '';
-  if (!state.library.length) { grid.append(el('div', 'empty-library', 'No stories saved yet. Open a tale and tap ☆ Save to keep it here.')); return; }
+  if (!state.library.length) { grid.append(el('div', 'empty-library', 'Open a story and save it to build your library.')); return; }
   const query = $('#libraryQuery').value.trim().toLowerCase();
   const starred = $('#libraryFilter').value === 'favorites';
   const entries = state.library.filter(item => (!starred || item.starred) &&
@@ -47,24 +48,28 @@ export function renderLibrary() {
   if (!entries.length) { grid.append(el('div', 'empty-library', 'No stories match this search.')); return; }
   entries.forEach(item => {
     const wrap = el('div', 'library-item');
-    wrap.innerHTML = `<button type="button" class="library-cover"><span class="library-cover-moon">☾</span><span class="library-cover-emoji">${escapeHTML(item.pages[0]?.emoji || '✦')}</span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.characters?.[0]?.name || 'A special hero')}</small></button><div class="library-item-actions"><button type="button" class="rename-story" aria-label="Rename ${escapeHTML(item.title)}">Rename</button><button type="button" class="delete-story" aria-label="Delete ${escapeHTML(item.title)}">Delete</button></div>`;
+    wrap.innerHTML = `<button type="button" class="library-cover"><span class="library-cover-moon">☾</span><span class="library-cover-emoji">${escapeHTML(item.pages[0]?.emoji || '✦')}</span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.characters?.[0]?.name || 'A special hero')}</small></button><div class="library-item-actions"><button type="button" class="rename-story" aria-label="Rename ${escapeHTML(item.title)}">${icon("edit")}<span>Rename</span></button><button type="button" class="delete-story" aria-label="Delete ${escapeHTML(item.title)}">${icon("trash")}<span>Delete</span></button></div>`;
     const actions = $('.library-item-actions', wrap);
-    const star = el('button', 'star-story', item.starred ? '★' : '☆');
+    const star = el('button', 'star-story');
+    labelIcon(star, 'star');
     star.type = 'button'; star.setAttribute('aria-label', 'Star story');
     star.setAttribute('aria-pressed', String(Boolean(item.starred)));
-    const tags = el('button', 'tag-story', 'Tags'); tags.type = 'button';
+    const tags = el('button', 'tag-story'); tags.type = 'button';
+    labelIcon(tags, 'tag', 'Tags');
     actions.prepend(star, tags);
     if (Array.isArray(item.tags) && item.tags.length) wrap.append(el('small', 'library-tags', item.tags.join(' · ')));
     star.addEventListener('click', () => { item.starred = !item.starred; saveLibrary(); });
-    tags.addEventListener('click', () => {
-      const entered = prompt(t('Edit tags, separated by commas:'), Array.isArray(item.tags) ? item.tags.join(', ') : '');
+    tags.addEventListener('click', async () => {
+      const entered = await askAction({ title: 'Edit tags', symbol: 'tag',
+        field: { label: 'Tags separated by commas', value: Array.isArray(item.tags) ? item.tags.join(', ') : '', maxLength: 250, allowEmpty: true } });
+
       if (entered === null) return;
       item.tags = [...new Set(entered.split(',').map(value => value.trim().slice(0, 28)).filter(Boolean))].slice(0, 8);
       saveLibrary();
     });
     $('.library-cover', wrap).addEventListener('click', () => openStory(item));
-    $('.rename-story', wrap).addEventListener('click', () => {
-      const title = prompt(t('New title for this story:'), item.title);
+    $('.rename-story', wrap).addEventListener('click', async () => {
+      const title = await askAction({ title: 'Rename story', field: { label: 'Story title', value: item.title } });
       if (title === null) return;
       const trimmed = title.trim();
       if (!trimmed || trimmed.length > 150) { toast('Please enter a title under 150 characters.'); return; }
@@ -78,10 +83,12 @@ export function renderLibrary() {
       }
       saveLibrary();
     });
-    $('.delete-story', wrap).addEventListener('click', () => {
-      if (!confirm(`Delete “${item.title}” from this browser?`)) return;
+    $('.delete-story', wrap).addEventListener('click', async () => {
+      if (!await askAction({ title: 'Remove from library?', description: item.title,
+        symbol: 'trash', confirm: 'Remove', danger: true })) return;
       state.library = state.library.filter(saved => saved.id !== item.id);
-      saveLibrary(); toast('Story deleted from your library.');
+      saveLibrary(); $('#libraryQuery').focus({ preventScroll: true });
+      toast('Story deleted from your library.');
     });
     grid.append(wrap);
   });
@@ -130,9 +137,10 @@ function base64urlToBytes(value) {
 }
 
 function publicSnapshot() {
-  const { id, title, pages, moral, topic, language, questions } = state.story;
+  const { id, title, moral, topic, language, questions, source } = state.story;
+  const pages = state.story.pages.map(({ text, illustration_prompt, emoji }) => ({ text, illustration_prompt, emoji }));
   const characters = state.story.characters?.map(({ name, avatar }) => ({ name, avatar }));
-  return { id, title, pages, moral, topic, language, characters, questions };
+  return { id, title, pages, moral, topic, language, characters, questions, source };
 }
 async function makeShareLink(snapshot) {
   let bytes = new TextEncoder().encode(JSON.stringify(snapshot));

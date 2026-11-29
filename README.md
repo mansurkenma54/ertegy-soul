@@ -12,7 +12,7 @@ Ertegy Soul makes personalized fairy tales in English, Kazakh, and Russian. It c
 4. Run `npm run build` and then `vercel dev`. Open the local URL printed in the terminal. Re-run the build after editing static files when your dev process serves the generated `public` directory.
 5. Run `npm test` for API tests. Use `npx playwright install chromium` and `npm run test:browser` for browser tests at 390, 768, and 1440 pixels.
 
-The bundled sample stories work without credentials. The API tests simulate Anthropic, including the full 27-case matrix of languages, reading ages, and lengths.
+The bundled sample stories and the **Write offline** option work without credentials. Offline stories use original templates in three languages with the chosen character names, theme, setting, and length. The reader labels the result. The API tests simulate Anthropic, including the full 27-case matrix of languages, reading ages, and lengths.
 
 ## Deployment and service configuration
 
@@ -29,6 +29,7 @@ Add your domain under **Project → Settings → Domains** or run `vercel domain
 ## Reader and privacy
 
 - Use the arrow keys, tap the book, or drag a page. Screen size controls whether the reader shows one page or a spread.
+- The main buttons stay close to the book on mobile. Listening and page settings can be collapsed separately.
 - Narration highlights each sentence and can advance pages. Device voices, especially Kazakh voices, depend on what the operating system supplies. Bedtime music is synthesized in the app.
 - Print / PDF uses the browser’s print dialog. EPUB includes a cover, table of contents, and illustrated chapters.
 - Saved stories, reusable character profiles, and Parent Zone settings live in this browser. The PIN and daily limits apply to this browser. Export your local library before clearing browser data.

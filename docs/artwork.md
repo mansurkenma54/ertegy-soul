@@ -1,0 +1,7 @@
+# Storybook Meadow
+
+The home illustration was generated with the built-in ImageGen tool. Responsive derivatives are saved as `assets/images/storybook-meadow.webp` and `assets/images/storybook-meadow-small.webp`.
+
+## Prompt
+
+Use case: illustration-story, website hero artwork for the original Ertegy Soul children's fairy tale studio. Create a finely textured, cinematic picture-book illustration with tactile hand-painted gouache and miniature-set depth. A large open hardcover with creamy paper and subdued antique gold edges rests in a small meadow in the lower right half. From its center grows a tiny luminous world: an inviting ivory yurt with a warm lantern, a lovely amber fox at the book's edge, gentle hills of the Kazakh steppe and scattered fireflies. A large gold crescent moon and a few tiny stars illuminate the upper right. Remember this is for children at bedtime, gentle and safe, deep indigo and plum with dusty lavender and honey-gold illumination, rich texture without excessive glitter. Landscape 3:2 composition. Main scene comfortably inside central 76% for mobile cropping, silhouettes clear. Outer corners especially left fade into smooth near-black deep plum #1b123a, no hard exterior frame. No lettering, logos, visible text, borders, interface, badges, watermarks, people, or other books. Deliberate editorial composition, keep the fox and open book instantly readable in a thumbnail.

@@ -1,5 +1,5 @@
 import { $, $$, el, state, topics, escapeHTML, THEME_KEY, readStorage, writeStorage, toast, scrollToNode } from './common.js';
-import { addCharacter, showStep, updateChips, validateStep, startMagic, stopMagic, generateStory } from './wizard.js';
+import { addCharacter, showStep, updateChips, validateStep, startMagic, stopMagic, generateStory, jumpToStep, cancelWriting } from './wizard.js';
 import { postStory, normalizeStory } from './api.js';
 import { openStory, flip, bindBookGestures, turnAudio, renderPage, renderPrintPages } from './book.js';
 import { toggleNarration, speakCurrentPage, populateVoices } from './narration.js';
@@ -11,64 +11,94 @@ import { bindProfiles } from './profiles.js';
 import { bindInstall } from './install.js';
 import { exportEpub } from './epub.js';
 import { bindI18n } from './i18n.js';
+import { icon, hydrateIcons, labelIcon } from './icons.js';
+import { askAction, bindActionDialog } from './dialog.js';
+import { offlineStory, offlineRewrite, canReadOffline } from './offline.js';
 
 async function rewritePage(style) {
-  if (!state.story || state.leaf || state.busy) return;
-  if (!confirm(`Update page ${state.pageIndex + 1}${style === 'regenerate' ? '' : ` to feel ${style}`}?`)) return;
-  if (!state.story.pages[state.pageIndex]) return;
-  const buttons = ['#regeneratePage', '#funnierPage', '#calmerPage'].map(selector => $(selector));
-  buttons.forEach(button => { button.disabled = true; });
-  startMagic(true);
+  const story = state.story;
+  const index = state.pageIndex;
+  if (!story?.pages[index] || state.leaf || state.busy) return;
+  const titles = { regenerate: 'Regenerate this page', funnier: 'Make this page funnier', calmer: 'Make this page calmer' };
+  const approved = await askAction({ title: titles[style], description: 'Update the current page and keep the rest of the book.', symbol: 'sparkle', confirm: 'Update page' });
+  if (!approved || state.story !== story || state.pageIndex !== index) return;
+  const signal = startMagic(true);
   try {
-    const result = await postStory({
-      action: 'rewrite', story: { title: state.story.title, moral: state.story.moral, pages: state.story.pages, questions: state.story.questions },
-      pageIndex: state.pageIndex, style, characters: state.story.characters, topic: state.story.topic,
-      language: state.story.language, ageGroup: state.story.ageGroup, length: state.story.pages.length,
-      tone: state.story.tone, setting: state.story.setting, bedtime: state.story.bedtime, askQuestions: Boolean(state.story.questions?.length)
-    });
-    const updated = normalizeStory(result, { ...state.story, length: state.story.pages.length });
-    updated.id = state.story.id; updated.createdAt = state.story.createdAt;
-    state.story = updated; renderPage(); renderPrintPages();
-    const savedIndex = state.library.findIndex(item => item.id === state.story.id);
-    if (savedIndex >= 0) { state.library[savedIndex] = state.story; saveLibrary(); }
+    let updated;
+    if (story.source === 'offline') updated = offlineRewrite(story, index, style);
+    else {
+      let result;
+      try {
+        result = await postStory({
+          action: 'rewrite', story: { title: story.title, moral: story.moral, pages: story.pages, questions: story.questions },
+          pageIndex: index, style, characters: story.characters, topic: story.topic,
+          language: story.language, ageGroup: story.ageGroup, length: story.pages.length,
+          tone: story.tone, setting: story.setting, bedtime: story.bedtime, askQuestions: Boolean(story.questions?.length)
+        }, { signal });
+      } catch (error) {
+        if (signal.aborted) return;
+        if (!canReadOffline(error)) throw error;
+        updated = offlineRewrite(story, index, style);
+      }
+      updated ||= { ...normalizeStory(result, { ...story, length: story.pages.length }), id: story.id, createdAt: story.createdAt };
+    }
+    state.story = updated;
+    renderPage();
+    renderPrintPages();
+    const savedIndex = state.library.findIndex(item => item.id === updated.id);
+    if (savedIndex >= 0) {
+      state.library[savedIndex] = { ...state.library[savedIndex], ...updated };
+      saveLibrary();
+    }
     toast('Page updated!');
   } catch (error) { toast(error.message || 'Could not update this page.'); }
-  finally { stopMagic(); buttons.forEach(button => { button.disabled = false; }); }
+  finally { stopMagic(); }
 }
 
 async function continueStory() {
   const current = state.story;
   if (!current || state.busy || state.isFlipping) return;
   const meta = {
-    characters: current.characters, topic: current.topic, language: current.language, ageGroup: current.ageGroup,
-    tone: current.tone, setting: current.setting, bedtime: current.bedtime, askQuestions: Boolean(current.questions?.length),
+    characters: current.characters, topic: current.topic || 'Kindness', language: current.language || 'English',
+    ageGroup: current.ageGroup || '6-8', tone: current.tone, setting: current.setting,
+    bedtime: current.bedtime, askQuestions: Boolean(current.questions?.length),
     length: [6, 10, 14].includes(current.pages.length) ? current.pages.length : 10
   };
   const restricted = parentError(meta.topic);
   if (restricted) { toast(restricted); return; }
-  startMagic();
+  const signal = startMagic();
   try {
-    const raw = await postStory({ action: 'continue', ...meta,
-      previousStory: { title: current.title, ending: current.pages.at(-1).text } });
+    let story;
+    if (current.source === 'offline') story = offlineStory(meta, true);
+    else {
+      let raw;
+      try {
+        raw = await postStory({ action: 'continue', ...meta,
+          previousStory: { title: current.title, ending: current.pages.at(-1).text } }, { signal });
+      } catch (error) {
+        if (signal.aborted) return;
+        if (!canReadOffline(error)) throw error;
+        story = offlineStory(meta, true);
+      }
+      story ||= normalizeStory(raw, meta);
+    }
     stopMagic();
-    const story = normalizeStory(raw, meta);
     recordStory();
     openStory(story);
-    toast('Your next adventure is ready!');
-  } catch (error) {
-    stopMagic(); toast(error.message || 'The next adventure is unavailable right now.');
-  }
+    toast(story.source === 'offline' ? 'Your offline story is ready!' : 'Your next adventure is ready!');
+  } catch (error) { toast(error.message || 'The next adventure is unavailable right now.'); }
+  finally { if (state.busy) stopMagic(); }
 }
 function updateThemeButton() {
   const light = document.body.classList.contains('light');
-  $('#themeToggle').textContent = light ? '☾' : '☀';
+  labelIcon($('#themeToggle'), light ? 'moon' : 'sun');
   $('#themeToggle').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
 }
 
 function updateSoundButton() {
   const button = $('#soundButton');
   const label = state.muted ? 'Unmute page turns' : 'Mute page turns';
-  button.textContent = state.muted ? '♪' : '♫';
+  labelIcon(button, state.muted ? 'mute' : 'volume');
   button.setAttribute('aria-label', label);
   button.setAttribute('aria-pressed', String(state.muted));
   button.title = label;
@@ -84,19 +114,22 @@ function init() {
     sky.append(star);
   }
   if (readStorage(THEME_KEY) === 'light') document.body.classList.add('light');
+  hydrateIcons();
   updateThemeButton(); updateSoundButton();
   addCharacter(); showStep(0);
-  bindProfiles(); bindParentZone(); bindInstall();
+  bindProfiles(); bindParentZone(); bindInstall(); bindActionDialog();
   topics.forEach(topic => {
     const chip = el('button', 'chip', topic); chip.type = 'button';
     chip.dataset.topic = topic;
+    const symbol = ['heart', 'shield', 'sparkle', 'people', 'bookmark', 'people', 'plus', 'star'][topics.indexOf(topic)];
+    labelIcon(chip, symbol, topic);
     chip.addEventListener('click', () => { $('#topic').value = topic; updateChips(); });
     $('#topicChips').append(chip);
   });
   updateChips();
   samples.forEach((sample, index) => {
     const card = el('button', 'sample-card'); card.type = 'button';
-    card.innerHTML = `<span class="sample-symbol" aria-hidden="true">${escapeHTML(sample.pages[0].emoji)}</span><span><small>${escapeHTML(sample.topic)} · ${sample.pages.length} pages</small><h3>${escapeHTML(sample.title)}</h3><p>${escapeHTML(sampleSubtitles[index])}</p></span><span class="sample-arrow" aria-hidden="true">↗</span>`;
+    card.innerHTML = `<span class="sample-symbol" aria-hidden="true">${escapeHTML(sample.pages[0].emoji)}</span><span><small>${escapeHTML(sample.topic)} · ${sample.pages.length} pages</small><h3>${escapeHTML(sample.title)}</h3><p>${escapeHTML(sampleSubtitles[index])}</p></span><span class="sample-arrow" aria-hidden="true">${icon("right")}</span>`;
     card.addEventListener('click', () => openStory(sample)); $('#sampleGrid').append(card);
   });
   $('#topic').addEventListener('input', updateChips);
@@ -104,6 +137,16 @@ function init() {
   $('#wizardNext').addEventListener('click', () => { if (validateStep(state.wizardStep)) showStep(state.wizardStep + 1, true); });
   $('#wizardBack').addEventListener('click', () => showStep(state.wizardStep - 1, true));
   $('#storyForm').addEventListener('submit', generateStory);
+  $('#offlineButton').addEventListener('click', event => generateStory(event, true));
+  $('#createAnother').addEventListener('click', event => { event.preventDefault(); showStep(0, true); });
+  $$('.wizard-step').forEach(button => button.addEventListener('click', () => jumpToStep(Number(button.dataset.progress))));
+  $('#cancelMagic').addEventListener('click', cancelWriting);
+  $('#storyForm').addEventListener('input', event => {
+    if (event.target.getAttribute('aria-invalid') !== 'true') return;
+    event.target.removeAttribute('aria-invalid');
+    event.target.removeAttribute('aria-describedby');
+    $('#formStatus').textContent = '';
+  });
   $('#themeToggle').addEventListener('click', () => {
     document.body.classList.toggle('light');
     writeStorage(THEME_KEY, document.body.classList.contains('light') ? 'light' : 'dark');
@@ -145,6 +188,7 @@ function init() {
   $('#importLibrary').addEventListener('click', () => $('#libraryFile').click());
   $('#libraryFile').addEventListener('change', importLibrary);
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && state.busy) cancelWriting();
     if (!state.story || state.busy || !event.target.closest('#reader') ||
         event.target.closest('input,textarea,select,.is-scrollable') || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowRight') { event.preventDefault(); flip(1); }

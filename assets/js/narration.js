@@ -1,3 +1,4 @@
+import { labelIcon } from './icons.js';
 import { $, $$, el, state, locale, moralLabels, toast } from './common.js';
 import { flip, pageTotal } from './book.js';
 
@@ -108,7 +109,7 @@ export function speakCurrentPage() {
   if (page && state.pageIndex === story.pages.length - 1) {
     lines.push((moralLabels[story.language] || moralLabels.English) + '. ' + story.moral);
   }
-  $('#narrateButton').textContent = '■ Stop reading';
+  labelIcon($('#narrateButton'), 'stop', 'Stop reading');
   $('#narrateButton').setAttribute('aria-pressed', 'true');
   if ($('#enhancedVoice').checked) enhancedRead(lines, id);
   else nativeRead(lines, id);
@@ -116,7 +117,7 @@ export function speakCurrentPage() {
 export function stopNarration() {
   state.isNarrating = false;
   cancelSpeech();
-  $('#narrateButton').textContent = '🔊 Read aloud';
+  labelIcon($('#narrateButton'), 'headphones', 'Read aloud');
   $('#narrateButton').setAttribute('aria-pressed', 'false');
 }
 export function toggleNarration() {

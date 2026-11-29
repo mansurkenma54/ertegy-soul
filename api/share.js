@@ -19,6 +19,7 @@ function publicStory(data) {
       data.characters.some(character => !character || !text(character.name, 40)))) return null;
   return {
     id: text(data.id, 100) ? data.id : token(), title: data.title, moral: data.moral, questions: data.questions,
+    source: data.source === 'offline' ? 'offline' : undefined,
     topic: text(data.topic, 100) ? data.topic : undefined,
     language: ['English', 'Kazakh', 'Russian'].includes(data.language) ? data.language : 'English',
     characters: data.characters?.map(({ name, avatar }) => ({ name, avatar: text(avatar, 16) ? avatar : undefined })),

@@ -1,3 +1,4 @@
+import { labelIcon } from './icons.js';
 import { $, $$, el, state, isStory, uid, scrollToNode, locale, moralLabels, escapeHTML } from './common.js';
 import { illustrationHTML } from './scenes.js';
 import { updateFavoriteButton } from './library.js';
@@ -213,7 +214,10 @@ export function renderPage() {
   $('#pageIndicator').textContent = `Page ${state.pageIndex + 1} of ${pageTotal()}`;
   $('#prevButton').disabled = state.pageIndex === 0;
   $('#nextButton').disabled = state.pageIndex === pageTotal() - 1;
-  $('#nextButton').textContent = state.pageIndex === pageTotal() - 1 ? 'The end ✦' : 'Next →';
+  const finished = state.pageIndex === pageTotal() - 1;
+  labelIcon($('#nextButton'), finished ? 'check' : 'right', finished ? 'The end' : 'Next');
+  const progress = $('#readingProgress');
+  progress.max = pageTotal(); progress.value = state.pageIndex + 1;
   updateFavoriteButton();
   const reflection = state.pageIndex === state.story.pages.length;
   for (const button of document.querySelectorAll('#regeneratePage, #funnierPage, #calmerPage')) {
@@ -238,6 +242,7 @@ export function openStory(nextStory) {
   $('#openingHero').textContent = state.story.characters?.[0]?.name || 'Ertegy Soul';
   $('#readerSubtitle').textContent = `${state.story.characters?.[0]?.name || 'A special hero'} · ${state.story.topic || 'A meaningful adventure'} · ${state.story.language || 'English'}`;
   $('#reader').classList.add('show');
+  $('#readerMode').hidden = state.story.source !== 'offline';
   const editable = editableStory();
   $('#continueStory').disabled = !editable;
   if (state.story.bedtime) $('#voiceSpeed').value = '0.75';
