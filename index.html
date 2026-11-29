@@ -28,7 +28,7 @@
       <a href="#top" class="brand" aria-label="Ertegy Soul home"><span class="brand-mark">✦</span><span>Ertegy <em>Soul</em></span></a>
       <nav class="nav-actions" aria-label="Main navigation">
         <button class="nav-button" id="libraryNav" type="button"><span class="nav-label">My Library</span> <span aria-hidden="true">📚 <span class="count" id="libraryCount">0</span></span></button>
-        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light mode">☀</button>
+        <label class="interface-picker"><span class="visually-hidden">Interface language</span><select id="interfaceLanguage"><option value="en">EN</option><option value="kk">ҚАЗ</option><option value="ru">РУС</option></select></label><button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light mode">☀</button>
       </nav>
     </header>
     <main id="top">
@@ -50,6 +50,7 @@
           <div class="wizard-progress" aria-label="Story creation progress"><span class="wizard-step active" data-progress="0">1 <b>Characters</b></span><span class="wizard-step" data-progress="1">2 <b>Topic & values</b></span><span class="wizard-step" data-progress="2">3 <b>Language & age</b></span></div>
           <div class="wizard-panel active" data-step="0">
             <div class="form-heading"><h3>Meet your heroes</h3><span class="tiny-label">Start with the main character</span></div>
+            <div class="profile-tools"><label for="profilePicker">Saved characters</label><select id="profilePicker"></select><button type="button" class="soft-button" id="loadProfile">Use character</button><button type="button" class="soft-button" id="deleteProfile">Remove saved character</button></div>
             <div id="characters"></div>
             <button class="add-character" id="addCharacter" type="button">＋ Add another character</button>
           </div>
@@ -77,7 +78,7 @@
         </form>
       </section>
       <section class="samples-section" id="samples" aria-labelledby="samples-title"><div class="section-head"><div><span class="section-tag">Sample storybooks</span><h2 id="samples-title">A shelf of little wonders</h2><p>Try the book before writing your own. Each tale opens instantly.</p></div></div><div class="sample-grid" id="sampleGrid"></div></section>
-      <section class="book-section" id="reader" aria-labelledby="readerTitle" tabindex="-1"><div class="reader-top"><div><span class="section-tag">Your storybook</span><h2 id="readerTitle">Your story</h2><p id="readerSubtitle">A tale made with heart</p></div><div class="reader-actions"><button class="nav-button" id="favoriteButton" type="button" title="Save to library">☆ Save</button><button class="nav-button" id="narrateButton" type="button" title="Read aloud">🔊 Read aloud</button><button class="icon-button" id="soundButton" type="button" aria-label="Mute page turns" title="Mute page turns">♫</button><button class="nav-button" id="printButton" type="button" title="Print or save as PDF">🖨 Print / PDF</button><button class="nav-button" id="shareButton" type="button" title="Share this story">↗ Share</button></div></div>
+      <section class="book-section" id="reader" aria-labelledby="readerTitle" tabindex="-1"><div class="reader-top"><div><span class="section-tag">Your storybook</span><h2 id="readerTitle">Your story</h2><p id="readerSubtitle">A tale made with heart</p></div><div class="reader-actions"><button class="nav-button" id="favoriteButton" type="button" title="Save to library">☆ Save</button><button class="nav-button" id="narrateButton" type="button" title="Read aloud">🔊 Read aloud</button><button class="icon-button" id="soundButton" type="button" aria-label="Mute page turns" title="Mute page turns">♫</button><button class="nav-button" id="printButton" type="button" title="Print or save as PDF">🖨 Print / PDF</button><button class="nav-button" id="epubButton" type="button">↓ EPUB</button><button class="nav-button" id="shareButton" type="button" title="Share this story">↗ Share</button></div></div>
         <div class="reading-tools"><label>Voice <select id="voiceSelect" aria-label="Narration voice"><option value="">Default voice</option></select></label><label>Speed <select id="voiceSpeed" aria-label="Narration speed"><option value="0.75">Gentle</option><option value="1" selected>Normal</option><option value="1.2">Lively</option></select></label><label class="checkbox-label"><input type="checkbox" id="autoAdvance"> Auto-advance</label><span class="reading-tools-spacer"></span><button type="button" class="soft-button" id="regeneratePage">✦ Regenerate this page</button><button type="button" class="soft-button" id="funnierPage">☺ Funnier</button><button type="button" class="soft-button" id="calmerPage">☾ Calmer</button></div>
         <div class="media-controls">
           <button class="soft-button" type="button" id="bedtimeMusic" aria-pressed="false">♫ Bedtime music</button>
@@ -88,17 +89,27 @@
         <div class="reader-stage"><div class="book" id="book"><div class="book-spine"></div><div class="book-spread" id="bookSpread" tabindex="0" role="group" aria-label="Storybook pages"></div><div class="turn-shadow" id="turnShadow" aria-hidden="true"></div><div class="turn-sheet" id="turnSheet" aria-hidden="true"></div><div class="cover-overlay" id="coverOverlay" aria-hidden="true"><div class="cover-face front"><span class="cover-decoration">✦ · ✧ · ✦</span><span class="moon">☾</span><h3 id="openingTitle">Your story</h3><small id="openingHero"></small></div><div class="cover-face back">✦</div></div></div><div class="reader-controls"><button class="soft-button" id="prevButton" type="button">← Previous</button><span class="page-indicator" id="pageIndicator" aria-live="polite" aria-atomic="true"></span><button class="primary-button" id="nextButton" type="button">Next →</button></div><p class="reader-tip">Tap a page or use ← → to turn it · Swipe on your phone</p></div>
         <div class="button-row" style="justify-content:center;margin-top:25px"><a class="soft-button" href="#creator">✦ Create another story</a><button class="primary-button" type="button" id="continueStory">Continue the story</button></div>
       </section>
-      <section class="library-section" id="library" aria-labelledby="libraryTitle"><div class="section-head"><div><span class="section-tag">Your keepsakes</span><h2 id="libraryTitle">My Library</h2><p>Your saved stories stay in this browser.</p></div><div class="button-row"><button class="soft-button" id="exportLibrary" type="button">↓ Export JSON</button><button class="soft-button" id="importLibrary" type="button">↑ Import JSON</button><input id="libraryFile" type="file" accept="application/json,.json" hidden></div></div><div class="library-grid" id="libraryGrid"></div></section>
+      <section class="library-section" id="library" aria-labelledby="libraryTitle"><div class="section-head"><div><span class="section-tag">Your keepsakes</span><h2 id="libraryTitle">My Library</h2><p>Your saved stories stay in this browser.</p></div><div class="button-row"><button class="soft-button" id="exportLibrary" type="button">↓ Export JSON</button><button class="soft-button" id="importLibrary" type="button">↑ Import JSON</button><input id="libraryFile" type="file" accept="application/json,.json" hidden></div></div><div class="library-filters"><label>Search library <input id="libraryQuery" type="search" maxlength="120"></label><label>Filter <select id="libraryFilter"><option value="all">All stories</option><option value="favorites">Starred</option></select></label><label>Sort <select id="librarySort"><option value="newest">Newest saved</option><option value="title">Title A–Z</option></select></label></div><div class="library-grid" id="libraryGrid"></div></section>
     </main>
-    <footer class="footer"><span><b>✦ Ertegy Soul</b> · Stories that stay with you.</span><span>Dreamed up for little hearts, everywhere. ☾</span></footer>
+    <footer class="footer"><span><b>✦ Ertegy Soul</b> · Stories that stay with you.</span><div class="footer-tools"><button type="button" class="soft-button" id="parentButton">Parent Zone</button><button type="button" class="soft-button" id="installButton" hidden>Install app</button></div></footer>
   </div>
   <dialog class="storybook-dialog" id="shareDialog" aria-labelledby="shareTitle">
     <form method="dialog" class="dialog-inner">
       <h2 id="shareTitle">Share this story</h2>
-      <p>The link includes the story and character names. Anyone with the link can read it.</p>
+      <p>Anyone with the link can read the story and character names. A 7-day link stores this copy online until it expires or you remove it.</p>
       <label class="field">Story link <input id="shareLink" type="url" readonly></label>
       <div class="button-row"><button class="soft-button" value="close">Close</button><button class="primary-button" type="button" id="copyShare">Copy link</button></div>
+      <div class="button-row"><a id="shareWhatsApp" class="soft-button" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="shareTelegram" class="soft-button" target="_blank" rel="noopener noreferrer">Telegram</a></div>
+      <div class="button-row"><button id="createCloudShare" type="button" class="soft-button">Create 7-day link</button><button id="deleteCloudShare" type="button" class="soft-button" hidden>Remove 7-day link</button></div>
       <p id="shareStatus" role="status"></p>
+    </form>
+  </dialog>
+  <dialog class="storybook-dialog" id="parentDialog" aria-labelledby="parentTitle">
+    <form method="dialog" class="dialog-inner">
+      <h2 id="parentTitle">Parent Zone</h2>
+      <div id="parentUnlock"><label class="field">PIN <input id="parentPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><button id="parentUnlockButton" class="primary-button" type="button">Unlock</button></div>
+      <div id="parentLimits" hidden><label class="field">Daily story limit <input id="parentLimit" type="number" min="0" max="25" value="0"></label><p>Use 0 for unlimited stories.</p><label class="field">Allowed topics, separated by commas <textarea id="parentTopics" maxlength="300"></textarea></label><p>Leave empty to allow any topic.</p><button id="saveParent" class="primary-button" type="button">Save settings</button></div>
+      <p id="parentStatus" role="status"></p><div class="button-row"><button class="soft-button" value="close">Close</button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="print-pages" id="printPages" style="display:none"></div><div class="magic-overlay" id="magicOverlay" role="status" aria-live="polite" aria-hidden="true"><div class="magic-content"><div class="magic-orb">✦</div><h2 id="magicTitle">Writing your story…</h2><p id="magicMessage">Gathering moonbeams and brave ideas.</p><div class="magic-progress"><span></span></div></div></div>

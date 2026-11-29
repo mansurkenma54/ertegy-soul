@@ -3,9 +3,14 @@ import { addCharacter, showStep, updateChips, validateStep, startMagic, stopMagi
 import { postStory, normalizeStory } from './api.js';
 import { openStory, flip, bindBookGestures, turnAudio, renderPage, renderPrintPages } from './book.js';
 import { toggleNarration, speakCurrentPage, populateVoices } from './narration.js';
-import { renderLibrary, saveLibrary, saveStory, shareStory, copyShareLink, exportLibrary, importLibrary, decodeSharedStory } from './library.js';
+import { renderLibrary, saveLibrary, saveStory, shareStory, copyShareLink, exportLibrary, importLibrary, decodeSharedStory, createCloudShare, deleteCloudShare } from './library.js';
 import { samples, sampleSubtitles } from './samples.js';
 import { requestArt, toggleMusic, updateMusicVolume } from './media.js';
+import { bindParentZone, parentError, recordStory } from './parent.js';
+import { bindProfiles } from './profiles.js';
+import { bindInstall } from './install.js';
+import { exportEpub } from './epub.js';
+import { bindI18n } from './i18n.js';
 
 async function rewritePage(style) {
   if (!state.story || state.leaf || state.busy) return;
@@ -39,12 +44,16 @@ async function continueStory() {
     tone: current.tone, setting: current.setting, bedtime: current.bedtime, askQuestions: Boolean(current.questions?.length),
     length: [6, 10, 14].includes(current.pages.length) ? current.pages.length : 10
   };
+  const restricted = parentError(meta.topic);
+  if (restricted) { toast(restricted); return; }
   startMagic();
   try {
     const raw = await postStory({ action: 'continue', ...meta,
       previousStory: { title: current.title, ending: current.pages.at(-1).text } });
     stopMagic();
-    openStory(normalizeStory(raw, meta));
+    const story = normalizeStory(raw, meta);
+    recordStory();
+    openStory(story);
     toast('Your next adventure is ready!');
   } catch (error) {
     stopMagic(); toast(error.message || 'The next adventure is unavailable right now.');
@@ -77,8 +86,10 @@ function init() {
   if (readStorage(THEME_KEY) === 'light') document.body.classList.add('light');
   updateThemeButton(); updateSoundButton();
   addCharacter(); showStep(0);
+  bindProfiles(); bindParentZone(); bindInstall();
   topics.forEach(topic => {
     const chip = el('button', 'chip', topic); chip.type = 'button';
+    chip.dataset.topic = topic;
     chip.addEventListener('click', () => { $('#topic').value = topic; updateChips(); });
     $('#topicChips').append(chip);
   });
@@ -117,9 +128,15 @@ function init() {
   $('#voiceSpeed').addEventListener('change', () => { if (state.isNarrating) speakCurrentPage(); });
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = populateVoices;
   $('#favoriteButton').addEventListener('click', saveStory);
+  $('#epubButton').addEventListener('click', exportEpub);
   $('#printButton').addEventListener('click', () => { if (state.story) window.print(); });
   $('#shareButton').addEventListener('click', shareStory);
   $('#copyShare').addEventListener('click', copyShareLink);
+  $('#createCloudShare').addEventListener('click', createCloudShare);
+  $('#deleteCloudShare').addEventListener('click', deleteCloudShare);
+  $('#libraryQuery').addEventListener('input', renderLibrary);
+  $('#librarySort').addEventListener('change', renderLibrary);
+  $('#libraryFilter').addEventListener('change', renderLibrary);
   $('#regeneratePage').addEventListener('click', () => rewritePage('regenerate'));
   $('#funnierPage').addEventListener('click', () => rewritePage('funnier'));
   $('#continueStory').addEventListener('click', continueStory);
@@ -139,6 +156,7 @@ function init() {
     sky.style.setProperty('--sky-x', `${x}px`);
     sky.style.setProperty('--sky-y', `${y}px`);
   });
+  bindI18n();
   renderLibrary(); decodeSharedStory();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

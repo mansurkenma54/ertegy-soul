@@ -35,6 +35,7 @@ export const uid = () => `story-${Date.now().toString(36)}-${Math.random().toStr
 
 /** Validates saved and shared stories, including older exports without optional metadata. */
 export const isStory = value => Boolean(value && typeof value.title === 'string' && value.title.trim() && value.title.length <= 150 &&
+  (value.id == null || (typeof value.id === 'string' && value.id.length <= 100)) &&
   Array.isArray(value.pages) && value.pages.length >= 1 && value.pages.length <= 14 &&
   value.pages.every(page => page && typeof page.text === 'string' && page.text.trim() && page.text.length <= 2500 &&
     (page.emoji == null || (typeof page.emoji === 'string' && page.emoji.length <= 16)) &&

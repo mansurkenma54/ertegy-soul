@@ -2,6 +2,7 @@ import { $, $$, el, state, avatars, toast, escapeHTML } from './common.js';
 import { postStory, normalizeStory } from './api.js';
 import { openStory } from './book.js';
 import { stopNarration } from './narration.js';
+import { parentError, recordStory } from './parent.js';
 
 export function setStatus(message, kind = '') {
   const box = $('#formStatus');
@@ -15,7 +16,7 @@ export function addCharacter(data = {}) {
   const used = $$('.character-avatar').map(field => field.value);
   const defaultAvatar = avatars.find(avatar => !used.includes(avatar));
   const card = el('div', 'character-card');
-  card.innerHTML = `<div class="character-card-head"><strong>${count ? `✧ Supporting character ${count + 1}` : '✦ Main character'}</strong>${count ? '<button type="button" class="remove-character">Remove</button>' : ''}</div>
+  card.innerHTML = `<div class="character-card-head"><strong>${count ? `✧ Supporting character ${count + 1}` : '✦ Main character'}</strong>${count ? '<button type="button" class="remove-character">Remove</button>' : ''}<button type="button" class="store-character">Save character</button></div>
     <div class="character-avatar-row"><span class="avatar-preview" aria-hidden="true">${escapeHTML(data.avatar || defaultAvatar)}</span><div class="field"><label>Choose an avatar</label><select class="character-avatar" aria-label="Character avatar">${avatars.map(avatar => `<option value="${avatar}">${avatar}</option>`).join('')}</select></div></div>
     <div class="field-grid"><div class="field"><label>Name</label><input class="character-name" type="text" maxlength="40" placeholder="e.g. Lina" required></div><div class="field"><label>Who are they?</label><input class="character-relation" type="text" maxlength="45" placeholder="e.g. my child" required></div><div class="field"><label>Age</label><input class="character-age" type="number" min="1" max="120" placeholder="e.g. 7" required></div><div class="field full"><label>Personality, in a few words</label><textarea class="character-personality" maxlength="180" placeholder="e.g. curious, gentle, loves animals" required></textarea></div></div>`;
   $('.character-name', card).value = data.name || '';
@@ -28,7 +29,7 @@ export function addCharacter(data = {}) {
     $('.avatar-preview', card).textContent = event.target.value;
     refreshCharacterLabels();
   });
-  $('.remove-character', card)?.addEventListener('click', () => {
+  $('.remove-character:not(.store-character)', card)?.addEventListener('click', () => {
     card.remove();
     refreshCharacterLabels();
     $('#addCharacter').focus();
@@ -37,6 +38,13 @@ export function addCharacter(data = {}) {
   refreshCharacterLabels();
 }
 
+export function fillCharacter(card, person) {
+  for (const key of ['name', 'relation', 'age', 'personality']) $('.character-' + key, card).value = person[key] || '';
+  const avatar = $('.character-avatar', card);
+  if ([...avatar.options].some(option => option.value === person.avatar && !option.disabled)) avatar.value = person.avatar;
+  $('.avatar-preview', card).textContent = avatar.value;
+  refreshCharacterLabels();
+}
 export function refreshCharacterLabels() {
   const cards = $$('.character-card', $('#characters'));
   cards.forEach((card, index) => {
@@ -112,7 +120,7 @@ export function showStep(step, focusHeading = false) {
 export function updateChips() {
   const value = $('#topic').value.trim().toLowerCase();
   $$('.chip', $('#topicChips')).forEach(chip => {
-    const active = chip.textContent.toLowerCase() === value;
+    const active = chip.dataset.topic.toLowerCase() === value;
     chip.classList.toggle('active', active);
     chip.setAttribute('aria-pressed', String(active));
   });
@@ -164,13 +172,17 @@ export async function generateStory(event) {
     ageGroup: $('#ageGroup').value, length: Number($('#storyLength').value),
     tone: $('#tone').value, setting: $('#setting').value, bedtime: $('#bedtime').checked, askQuestions: $('#askQuestions').checked
   };
+  const restricted = parentError(meta.topic);
+  if (restricted) { setStatus(restricted, 'error'); return; }
   const button = $('#generateButton');
   button.disabled = true;
   setStatus(''); startMagic();
   try {
     const result = await postStory(meta);
     stopMagic();
-    openStory(normalizeStory(result, meta));
+    const story = normalizeStory(result, meta);
+    recordStory();
+    openStory(story);
     toast('Your story is ready!');
   } catch (error) {
     stopMagic();

@@ -30,3 +30,35 @@ test('generation endpoint rejects invalid data and parses JSON responses', async
   expect(response.status()).toBe(400);
   expect(await response.json()).toEqual({ error: expect.any(String) });
 });
+
+test('language switch, profiles, parent settings, and EPUB work together', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#interfaceLanguage').selectOption('kk');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
+  await expect(page.locator('#libraryNav .nav-label')).toHaveText('Менің кітапханам');
+  await page.locator('#interfaceLanguage').selectOption('ru');
+  await expect(page.locator('#libraryNav .nav-label')).toHaveText('Моя библиотека');
+  await page.locator('#interfaceLanguage').selectOption('en');
+  await expect(page.locator('#libraryNav .nav-label')).toHaveText('My Library');
+  await page.locator('#hero-1-name').fill('Aru');
+  await page.locator('#hero-1-relation').fill('sister');
+  await page.locator('#hero-1-age').fill('7');
+  await page.locator('#hero-1-personality').fill('curious and gentle');
+  await page.locator('.store-character').click();
+  await page.locator('#hero-1-name').fill('');
+  await page.locator('#profilePicker').selectOption('0');
+  await page.locator('#loadProfile').click();
+  await expect(page.locator('#hero-1-name')).toHaveValue('Aru');
+  await page.locator('#parentButton').click();
+  await page.locator('#parentPin').fill('1234');
+  await page.locator('#parentPin').press('Enter');
+  await page.locator('#parentLimit').fill('2');
+  await page.locator('#parentTopics').fill('Kindness');
+  await page.locator('#saveParent').click();
+  await expect(page.locator('#parentStatus')).toHaveText('Parent settings saved.');
+  await page.locator('#parentDialog').getByText('Close', { exact: true }).click();
+  await page.locator('#sampleGrid button').first().click();
+  const download = page.waitForEvent('download');
+  await page.locator('#epubButton').click();
+  expect((await download).suggestedFilename()).toBe('ertegy-soul.epub');
+});

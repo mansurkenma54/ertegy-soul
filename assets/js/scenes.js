@@ -17,7 +17,7 @@ export function sceneKind(page) {
   return from(page.illustration_prompt) || from(page.text) || ({forest:'forest',sea:'sea',castle:'castle',steppe:'steppe',space:'space'}[state.story?.setting]) || 'village';
 }
 
-function sceneSVG(page) {
+export function sceneSVG(page) {
   const kind = sceneKind(page);
   const skyColors = { forest: '#8d90c5', castle:'#ba94c4', village:'#b099c5', sea:'#8eb0d0', garden:'#d1a9c5', yurt:'#e0b3ab', space:'#3d386f', mountains:'#a5b4d7', steppe:'#e4a8a2' };
   const sky = '<rect width="480" height="290" fill="' + skyColors[kind] + '"/>' +

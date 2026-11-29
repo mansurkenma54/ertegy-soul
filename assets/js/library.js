@@ -1,6 +1,9 @@
 import { $, el, state, isStory, toast, escapeHTML, LIBRARY_KEY, readStorage, writeStorage, uid } from './common.js';
 import { openStory, renderPrintPages } from './book.js';
 
+const linkKey = 'ertegy-soul-cloud-links-v1';
+let shareSnapshot = null;
+
 const readLibrary = () => {
   try {
     const items = JSON.parse(readStorage(LIBRARY_KEY) || '[]');
@@ -34,9 +37,30 @@ export function renderLibrary() {
   const grid = $('#libraryGrid');
   grid.innerHTML = '';
   if (!state.library.length) { grid.append(el('div', 'empty-library', 'No stories saved yet. Open a tale and tap ☆ Save to keep it here.')); return; }
-  state.library.forEach(item => {
+  const query = $('#libraryQuery').value.trim().toLowerCase();
+  const starred = $('#libraryFilter').value === 'favorites';
+  const entries = state.library.filter(item => (!starred || item.starred) &&
+    [item.title, item.topic, ...((Array.isArray(item.tags) && item.tags) || []), ...(item.characters || []).map(person => person.name)]
+      .some(value => typeof value === 'string' && value.toLowerCase().includes(query)));
+  if ($('#librarySort').value === 'title') entries.sort((a, b) => a.title.localeCompare(b.title));
+  if (!entries.length) { grid.append(el('div', 'empty-library', 'No stories match this search.')); return; }
+  entries.forEach(item => {
     const wrap = el('div', 'library-item');
     wrap.innerHTML = `<button type="button" class="library-cover"><span class="library-cover-moon">☾</span><span class="library-cover-emoji">${escapeHTML(item.pages[0]?.emoji || '✦')}</span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.characters?.[0]?.name || 'A special hero')}</small></button><div class="library-item-actions"><button type="button" class="rename-story" aria-label="Rename ${escapeHTML(item.title)}">Rename</button><button type="button" class="delete-story" aria-label="Delete ${escapeHTML(item.title)}">Delete</button></div>`;
+    const actions = $('.library-item-actions', wrap);
+    const star = el('button', 'star-story', item.starred ? '★' : '☆');
+    star.type = 'button'; star.setAttribute('aria-label', 'Star story');
+    star.setAttribute('aria-pressed', String(Boolean(item.starred)));
+    const tags = el('button', 'tag-story', 'Tags'); tags.type = 'button';
+    actions.prepend(star, tags);
+    if (Array.isArray(item.tags) && item.tags.length) wrap.append(el('small', 'library-tags', item.tags.join(' · ')));
+    star.addEventListener('click', () => { item.starred = !item.starred; saveLibrary(); });
+    tags.addEventListener('click', () => {
+      const entered = prompt('Edit tags, separated by commas:', Array.isArray(item.tags) ? item.tags.join(', ') : '');
+      if (entered === null) return;
+      item.tags = [...new Set(entered.split(',').map(value => value.trim().slice(0, 28)).filter(Boolean))].slice(0, 8);
+      saveLibrary();
+    });
     $('.library-cover', wrap).addEventListener('click', () => openStory(item));
     $('.rename-story', wrap).addEventListener('click', () => {
       const title = prompt('New title for this story:', item.title);
@@ -104,10 +128,13 @@ function base64urlToBytes(value) {
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 
-async function makeShareLink() {
+function publicSnapshot() {
   const { id, title, pages, moral, topic, language, questions } = state.story;
   const characters = state.story.characters?.map(({ name, avatar }) => ({ name, avatar }));
-  let bytes = new TextEncoder().encode(JSON.stringify({ id, title, pages, moral, topic, language, characters, questions }));
+  return { id, title, pages, moral, topic, language, characters, questions };
+}
+async function makeShareLink(snapshot) {
+  let bytes = new TextEncoder().encode(JSON.stringify(snapshot));
   let prefix = 'u';
   if ('CompressionStream' in window) {
     const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
@@ -118,6 +145,16 @@ async function makeShareLink() {
 
 /** Loads a read-only story from its bounded URL payload. */
 export async function decodeSharedStory() {
+  const cloud = location.hash.match(/^#read=([A-Za-z0-9_-]{32})$/);
+  if (cloud) {
+    try {
+      const response = await fetch('/api/share?id=' + cloud[1], { signal: AbortSignal.timeout(6500) });
+      const { story } = await response.json();
+      if (!response.ok || !isStory(story)) throw new Error('Missing share');
+      openStory(story);
+    } catch { toast('This story link has expired or is unavailable.'); }
+    return;
+  }
   const match = location.hash.match(/^#story=([ug])([A-Za-z0-9_-]+)$/);
   if (!match) return;
   try {
@@ -150,12 +187,13 @@ export async function decodeSharedStory() {
 export async function shareStory() {
   if (!state.story) return;
   try {
-    const input = $('#shareLink');
-    input.value = await makeShareLink();
-    $('#shareStatus').textContent = '';
+    shareSnapshot = publicSnapshot();
+    const link = existingLink(shareSnapshot.id);
+    setShareURL(link ? cloudURL(link.id) : await makeShareLink(shareSnapshot), Boolean(link));
+    $('#shareStatus').textContent = link ? 'This 7-day link is active.' : '';
     $('#shareDialog').showModal();
-    input.focus();
-    input.select();
+    $('#shareLink').focus();
+    $('#shareLink').select();
   } catch { toast('Could not make a share link.'); }
 }
 
@@ -172,3 +210,55 @@ export async function copyShareLink() {
 }
 
 state.library = readLibrary();
+
+
+function storedLinks() {
+  try { return (JSON.parse(readStorage(linkKey)) || []).filter(item => Date.parse(item.expiresAt) > Date.now()); }
+  catch { return []; }
+}
+function existingLink(storyId) { return storedLinks().find(item => item.storyId === storyId); }
+function cloudURL(id) { return new URL('/#read=' + id, location.origin).href; }
+function setShareURL(url, cloud) {
+  $('#shareLink').value = url;
+  $('#shareWhatsApp').href = 'https://wa.me/?text=' + encodeURIComponent(url);
+  $('#shareTelegram').href = 'https://t.me/share/url?url=' + encodeURIComponent(url);
+  $('#createCloudShare').hidden = cloud;
+  $('#deleteCloudShare').hidden = !cloud;
+}
+export async function createCloudShare() {
+  const button = $('#createCloudShare');
+  if (button.disabled || !shareSnapshot) return;
+  const snapshot = shareSnapshot;
+  button.disabled = true;
+  $('#shareStatus').textContent = 'Creating a 7-day link…';
+  try {
+    const result = await fetch('/api/share', { method: 'POST', signal: AbortSignal.timeout(8500),
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ story: snapshot }) });
+    const { id, secret, expiresAt } = await result.json();
+    if (!result.ok) throw new Error('Link unavailable');
+    const entries = storedLinks().filter(item => item.storyId !== snapshot.id);
+    const saved = writeStorage(linkKey, JSON.stringify([...entries, { storyId: snapshot.id, id, secret, expiresAt }]));
+    if (snapshot !== shareSnapshot) return;
+    setShareURL(cloudURL(id), saved);
+    $('#shareStatus').textContent = saved ? 'This 7-day link is active.' : 'This browser could not keep the removal key. The link expires automatically.';
+  } catch { $('#shareStatus').textContent = 'Expiring links are unavailable. You can still copy the story link.'; }
+  finally { button.disabled = false; }
+}
+export async function deleteCloudShare() {
+  const button = $('#deleteCloudShare');
+  if (button.disabled || !shareSnapshot) return;
+  const snapshot = shareSnapshot;
+  const link = existingLink(snapshot.id);
+  if (!link) return;
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/share?id=' + link.id, { method: 'DELETE', signal: AbortSignal.timeout(8500),
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: link.secret }) });
+    if (!response.ok && response.status !== 404) throw new Error('Remove unavailable');
+    writeStorage(linkKey, JSON.stringify(storedLinks().filter(item => item.id !== link.id)));
+    if (snapshot !== shareSnapshot) return;
+    setShareURL(await makeShareLink(snapshot), false);
+    $('#shareStatus').textContent = 'The 7-day link was removed.';
+  } catch { $('#shareStatus').textContent = 'Could not remove the link. Try again shortly.'; }
+  finally { button.disabled = false; }
+}
