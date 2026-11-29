@@ -1,11 +1,11 @@
 'use strict';
 
 const PREFIX = 'ertegy-soul-';
-const CACHE = PREFIX + 'v8';
+const CACHE = PREFIX + 'v9';
 const CORE = [
   '/', '/privacy', '/manifest.webmanifest', '/assets/style.css',
   '/assets/js/common.js', '/assets/js/wizard.js', '/assets/js/api.js', '/assets/js/scenes.js', '/assets/js/book.js', '/assets/js/narration.js', '/assets/js/media.js', '/assets/js/epub.js', '/assets/js/install.js', '/assets/js/parent.js', '/assets/js/profiles.js', '/assets/js/library.js', '/assets/js/main.js', '/assets/js/samples.js', '/assets/images/favicon.svg',
-  '/assets/js/i18n.js', '/assets/i18n/kk.json', '/assets/i18n/ru.json',
+  '/assets/js/i18n.js', '/assets/js/analytics.js', '/assets/i18n/kk.json', '/assets/i18n/ru.json',
   '/assets/images/moonlit-hills.svg', '/assets/images/icon-192.png',
   '/assets/images/icon-512.png', '/assets/sounds/page-turn.wav'
 ];

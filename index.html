@@ -11,8 +11,14 @@
   <meta property="og:url" content="https://ertegy-soul.vercel.app/">
   <meta property="og:image" content="https://ertegy-soul.vercel.app/assets/images/og-preview.png">
   <meta property="og:image:alt" content="Ertegy Soul gold-lettered storybook under a crescent moon">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ertegy Soul — Personalized fairy tales">
+  <meta name="twitter:description" content="Make someone you love the hero of a magical, meaningful fairy tale.">
+  <meta name="twitter:image" content="https://ertegy-soul.vercel.app/assets/images/og-preview.png">
+  <link rel="canonical" href="https://ertegy-soul.vercel.app/">
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Ertegy Soul — Stories with heart</title>
@@ -31,7 +37,10 @@
         <label class="interface-picker"><span class="visually-hidden">Interface language</span><select id="interfaceLanguage"><option value="en">EN</option><option value="kk">ҚАЗ</option><option value="ru">РУС</option></select></label><button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light mode">☀</button>
       </nav>
     </header>
-    <main id="top">
+    <main id="top" itemscope itemtype="https://schema.org/WebApplication">
+      <meta itemprop="name" content="Ertegy Soul">
+      <meta itemprop="applicationCategory" content="EducationalApplication">
+      <meta itemprop="operatingSystem" content="Web">
       <section class="hero" aria-labelledby="hero-title">
         <img class="hero-landscape" src="/assets/images/moonlit-hills.svg" alt="" aria-hidden="true" fetchpriority="high">
         <div class="hero-cloud first" aria-hidden="true"></div><div class="hero-cloud second" aria-hidden="true"></div>
@@ -79,6 +88,14 @@
         </form>
       </section>
       <section class="samples-section" id="samples" aria-labelledby="samples-title"><div class="section-head"><div><span class="section-tag">Sample storybooks</span><h2 id="samples-title">A shelf of little wonders</h2><p>Try the book before writing your own. Each tale opens instantly.</p></div></div><div class="sample-grid" id="sampleGrid"></div></section>
+      <section class="how-section" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="how-grid">
+          <article><span aria-hidden="true">✦</span><h3>Pick a hero</h3><p>Use a first name or nickname and a few details about the character.</p></article>
+          <article><span aria-hidden="true">☾</span><h3>Choose a theme</h3><p>Pick a value, a setting, a reading age, and a story language.</p></article>
+          <article><span aria-hidden="true">✧</span><h3>Read together</h3><p>Turn the pages, listen aloud, or talk through the story questions.</p></article>
+        </div>
+      </section>
       <section class="book-section" id="reader" aria-labelledby="readerTitle" tabindex="-1"><div class="reader-top"><div><span class="section-tag">Your storybook</span><h2 id="readerTitle">Your story</h2><p id="readerSubtitle">A tale made with heart</p></div><div class="reader-actions"><button class="nav-button" id="favoriteButton" type="button" title="Save to library">☆ Save</button><button class="nav-button" id="narrateButton" type="button" title="Read aloud">🔊 Read aloud</button><button class="icon-button" id="soundButton" type="button" aria-label="Mute page turns" title="Mute page turns">♫</button><button class="nav-button" id="printButton" type="button" title="Print or save as PDF">🖨 Print / PDF</button><button class="nav-button" id="epubButton" type="button">↓ EPUB</button><button class="nav-button" id="shareButton" type="button" title="Share this story">↗ Share</button></div></div>
         <div class="reading-tools"><label>Voice <select id="voiceSelect" aria-label="Narration voice"><option value="">Default voice</option></select></label><label>Speed <select id="voiceSpeed" aria-label="Narration speed"><option value="0.75">Gentle</option><option value="1" selected>Normal</option><option value="1.2">Lively</option></select></label><label class="checkbox-label"><input type="checkbox" id="autoAdvance"> Auto-advance</label><span class="reading-tools-spacer"></span><button type="button" class="soft-button" id="regeneratePage">✦ Regenerate this page</button><button type="button" class="soft-button" id="funnierPage">☺ Funnier</button><button type="button" class="soft-button" id="calmerPage">☾ Calmer</button></div>
         <div class="media-controls">
@@ -91,8 +108,14 @@
         <div class="button-row" style="justify-content:center;margin-top:25px"><a class="soft-button" href="#creator">✦ Create another story</a><button class="primary-button" type="button" id="continueStory">Continue the story</button></div>
       </section>
       <section class="library-section" id="library" aria-labelledby="libraryTitle"><div class="section-head"><div><span class="section-tag">Your keepsakes</span><h2 id="libraryTitle">My Library</h2><p>Your saved stories stay in this browser.</p></div><div class="button-row"><button class="soft-button" id="exportLibrary" type="button">↓ Export JSON</button><button class="soft-button" id="importLibrary" type="button">↑ Import JSON</button><input id="libraryFile" type="file" accept="application/json,.json" hidden></div></div><div class="library-filters"><label>Search library <input id="libraryQuery" type="search" maxlength="120"></label><label>Filter <select id="libraryFilter"><option value="all">All stories</option><option value="favorites">Starred</option></select></label><label>Sort <select id="librarySort"><option value="newest">Newest saved</option><option value="title">Title A–Z</option></select></label></div><div class="library-grid" id="libraryGrid"></div></section>
+    <section class="faq-section" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions and answers</h2>
+      <details><summary>Can I read stories without internet?</summary><p>Yes. After a first visit, the four sample books and your local library work offline.</p></details>
+      <details><summary>Which languages can I choose?</summary><p>Write and read stories in English, Kazakh, or Russian. Device voices vary by language and browser.</p></details>
+      <details><summary>Can I keep a copy of a story?</summary><p>Save it to your library, export an EPUB, or print it as a PDF.</p></details>
+    </section>
     </main>
-    <footer class="footer"><span><b>✦ Ertegy Soul</b> · Stories that stay with you.</span><div class="footer-tools"><button type="button" class="soft-button" id="parentButton">Parent Zone</button><button type="button" class="soft-button" id="installButton" hidden>Install app</button></div></footer>
+    <footer class="footer"><span><b>✦ Ertegy Soul</b> · Stories that stay with you.</span><div class="footer-tools"><a href="/privacy">Privacy</a><button type="button" class="soft-button" id="parentButton">Parent Zone</button><button type="button" class="soft-button" id="installButton" hidden>Install app</button></div></footer>
   </div>
   <dialog class="storybook-dialog" id="shareDialog" aria-labelledby="shareTitle">
     <form method="dialog" class="dialog-inner">
@@ -115,5 +138,6 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="print-pages" id="printPages" style="display:none"></div><div class="magic-overlay" id="magicOverlay" role="status" aria-live="polite" aria-hidden="true"><div class="magic-content"><div class="magic-orb">✦</div><h2 id="magicTitle">Writing your story…</h2><p id="magicMessage">Gathering moonbeams and brave ideas.</p><div class="magic-progress"><span></span></div></div></div>
   <script type="module" src="/assets/js/main.js"></script>
+  <script defer src="/assets/js/analytics.js"></script>
 </body>
 </html>

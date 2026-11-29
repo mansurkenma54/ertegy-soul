@@ -9,6 +9,6 @@ module.exports = defineConfig({
     use: { viewport: { width, height: width === 390 ? 844 : 980 }, hasTouch: width === 390 }
   })),
   webServer: process.env.ERTEGY_TEST_URL ? undefined : {
-    command: 'vercel dev --listen 127.0.0.1:4181', url: baseURL, reuseExistingServer: true, timeout: 30000
+    command: 'npm run build && vercel dev --listen 127.0.0.1:4181', url: baseURL, reuseExistingServer: true, timeout: 30000
   }
 });

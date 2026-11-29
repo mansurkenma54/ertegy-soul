@@ -81,3 +81,4 @@ export function bindI18n() {
   select.addEventListener('change', () => switchLanguage(select.value));
   if (select.value !== 'en') switchLanguage(select.value);
 }
+if (document.body.classList.contains('privacy-view')) bindI18n();

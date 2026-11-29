@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy · Ertegy Soul</title>
+  <link rel="canonical" href="https://ertegy-soul.vercel.app/privacy">
   <meta name="description" content="How Ertegy Soul handles story details, saved books, optional sharing, and analytics.">
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body class="privacy-view">
   <main class="container privacy-page">
     <a class="soft-button" href="/">Ertegy Soul home</a>
+    <label class="interface-picker"><span class="visually-hidden">Interface language</span><select id="interfaceLanguage"><option value="en">EN</option><option value="kk">ҚАЗ</option><option value="ru">РУС</option></select></label>
     <h1>Privacy</h1>
     <h2>Creating stories</h2>
     <p>The details you enter are sent to Anthropic to write and review the story. Use a first name or nickname, and avoid dates of birth, addresses, schools, or other identifying details. Names and story briefs are not saved in the site’s database unless you deliberately create a 7-day share link. A generated result may be held in function memory for up to 45 seconds to handle identical requests.</p>
@@ -21,5 +23,6 @@
     <h2>Optional audio, illustrations, and analytics</h2>
     <p>Device narration uses the browser’s voice service. When enhanced voice is enabled and selected, page text is sent to OpenAI for audio and moderation. Illustration requests send scene and avatar choices without names. Optional Vercel Web Analytics uses aggregated site traffic. The site sends no story details or custom events to analytics.</p>
   </main>
+  <script type="module" src="/assets/js/i18n.js"></script>
 </body>
 </html>

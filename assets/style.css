@@ -324,3 +324,20 @@ body.light .magic-progress span { background: linear-gradient(90deg,#ff9ecb,#f5c
 .footer-tools button { min-height: 37px; font-size: .85rem; padding: 6px 11px; }
 @media (max-width: 400px) { .topbar { gap: 7px; } .nav-actions { gap: 5px; } .brand { gap: 6px; } .interface-picker select { padding-inline: 3px; } }
 @media (max-width: 350px) { .brand { font-size: 18px; } .brand-mark { width: 31px; height: 31px; } }
+.how-section, .faq-section { padding: 0 0 clamp(43px, 6vw, 85px); }
+.how-section h2, .faq-section h2, .privacy-page h1 { font: 600 clamp(28px, 4vw, 47px)/1.14 Fredoka, sans-serif; margin: 0 0 20px; }
+.how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.how-grid article, .faq-section details { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 17px 19px; }
+.how-grid article > span { color: var(--gold); font-size: 1.55rem; }
+.how-grid h3 { margin: 3px 0 6px; }
+.how-grid p, .faq-section p { margin: 0; color: var(--muted); }
+.faq-section { width: min(100%, 830px); margin-inline: auto; }
+.faq-section details + details { margin-top: 9px; }
+.faq-section summary { cursor: pointer; font-weight: 800; }
+.faq-section summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+.faq-section p { margin-top: 10px; }
+.privacy-page { width: min(830px, calc(100% - 40px)); padding-block: 30px 75px; }
+.privacy-page > .soft-button { margin-bottom: 24px; }
+.privacy-page h2 { margin: 26px 0 5px; }
+.privacy-page p { color: var(--muted); margin-top: 7px; }
+@media (max-width: 670px) { .how-grid { grid-template-columns: 1fr; gap: 8px; } }
