@@ -9,6 +9,10 @@ test('storybook, library, theme, and keyboard work at the selected width', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await samples.first().click();
   await expect(page.locator('#readerTitle')).toContainText('Lina');
+  if (page.viewportSize().width === 390) {
+    await page.locator('#soundButton').tap();
+    await expect(page.locator('#soundButton')).toHaveAttribute('aria-pressed', 'true');
+  }
   await page.locator('#bookSpread').focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#pageIndicator')).toHaveText('Page 2 of 8');

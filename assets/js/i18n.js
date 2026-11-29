@@ -77,8 +77,7 @@ export function bindI18n() {
   });
   observer.observe(document.body, {childList: true, characterData: true, subtree: true});
   const saved = readStorage(languageKey);
-  const fallback = navigator.languages.map(tag => tag.split('-')[0]).find(language => ['en', 'kk', 'ru'].includes(language));
-  select.value = ['en', 'kk', 'ru'].includes(saved) ? saved : fallback || 'en';
+  select.value = ['en', 'kk', 'ru'].includes(saved) ? saved : 'en';
   select.addEventListener('change', () => switchLanguage(select.value));
   if (select.value !== 'en') switchLanguage(select.value);
 }

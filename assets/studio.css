@@ -19,8 +19,8 @@ body:not(.light) {
 }
 body.light .hero-copy { color: #524362; }
 .container { width: min(1230px, calc(100% - clamp(28px, 7vw, 104px))); }
-.ui-icon { display: block; width: 1.12em; height: 1.12em; flex: none; }
-.icon-slot { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ui-icon { display: block; width: 1.12em; height: 1.12em; flex: none; pointer-events: none; }
+.icon-slot { display: inline-flex; align-items: center; justify-content: center; flex: none; pointer-events: none; }
 .primary-button, .soft-button, .nav-button { gap: .55rem; }
 .primary-button { background: linear-gradient(150deg, #ffe7ac, var(--studio-gold-deep)); color: #291b34; }
 .nav-button, .soft-button, .icon-button { border-color: var(--studio-edge); }
