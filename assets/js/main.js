@@ -5,6 +5,7 @@ import { openStory, flip, bindBookGestures, turnAudio, renderPage, renderPrintPa
 import { toggleNarration, speakCurrentPage, populateVoices } from './narration.js';
 import { renderLibrary, saveLibrary, saveStory, shareStory, copyShareLink, exportLibrary, importLibrary, decodeSharedStory } from './library.js';
 import { samples, sampleSubtitles } from './samples.js';
+import { requestArt, toggleMusic, updateMusicVolume } from './media.js';
 
 async function rewritePage(style) {
   if (!state.story || state.leaf || state.busy) return;
@@ -108,6 +109,10 @@ function init() {
     updateSoundButton();
   });
   $('#narrateButton').addEventListener('click', toggleNarration);
+  $('#aiArt').addEventListener('click', requestArt);
+  $('#bedtimeMusic').addEventListener('click', toggleMusic);
+  $('#musicVolume').addEventListener('input', updateMusicVolume);
+  $('#enhancedVoice').addEventListener('change', () => { if (state.isNarrating) speakCurrentPage(); });
   $('#voiceSelect').addEventListener('change', () => { if (state.isNarrating) speakCurrentPage(); });
   $('#voiceSpeed').addEventListener('change', () => { if (state.isNarrating) speakCurrentPage(); });
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = populateVoices;

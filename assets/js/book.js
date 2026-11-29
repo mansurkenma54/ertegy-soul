@@ -1,7 +1,8 @@
 import { $, $$, el, state, isStory, uid, scrollToNode, locale, moralLabels, escapeHTML } from './common.js';
 import { illustrationHTML } from './scenes.js';
 import { updateFavoriteButton } from './library.js';
-import { cancelSpeech, speakCurrentPage, stopNarration, populateVoices } from './narration.js';
+import { cancelSpeech, speakCurrentPage, stopNarration, populateVoices, sentences } from './narration.js';
+import { updateMediaOptions } from './media.js';
 
 const LEAF_STRIPS = 12;
 
@@ -184,14 +185,16 @@ export function pageTotal() {
 function questionsHTML(side) {
   const heading = questionHeadings[state.story.language] || questionHeadings.English;
   if (side === 'left') return '<div class="paper-page left questions-art" aria-hidden="true">☾ ✦</div>';
-  return `<div class="paper-page right questions-page" lang="${locale[state.story.language] || 'en-US'}"><div class="paper-ornament" aria-hidden="true">✦ ✧ ✦</div><h3>${heading}</h3><ol>${state.story.questions.map(question => '<li>' + escapeHTML(question) + '</li>').join('')}</ol></div>`;
+  return `<div class="paper-page right questions-page" lang="${locale[state.story.language] || 'en-US'}"><div class="paper-ornament" aria-hidden="true">✦ ✧ ✦</div><h3>${heading}</h3><ol>${state.story.questions.map((question, index) => '<li data-sentence="' + index + '">' + escapeHTML(question) + '</li>').join('')}</ol></div>`;
 }
 function pageHTML(index, side = 'right') {
   if (index === state.story.pages.length) return questionsHTML(side);
   const page = state.story.pages[index];
+  const highlightedText = sentences(page.text, state.story.language).map((sentence, line) =>
+    '<span data-sentence="' + line + '">' + escapeHTML(sentence) + '</span>').join('');
   const name = state.story.characters?.[0]?.name || 'Our hero';
   if (side === 'left') return `<div class="paper-page left"><div class="paper-ornament">✦ ✧ ✦</div>${illustrationHTML(page, index, side)}<div class="image-caption">A moment from ${escapeHTML(name)}’s story</div><div class="page-foot"><span>Ertegy Soul</span><span>✦</span></div></div>`;
-  return `<div class="paper-page right">${illustrationHTML(page, index, side)}<div class="page-kicker">Chapter ${String(index + 1).padStart(2, '0')} · ${escapeHTML(state.story.topic || 'A little wonder')}</div><div class="story-text" lang="${locale[state.story.language] || 'en-US'}"><p>${escapeHTML(page.text)}</p></div>${index === state.story.pages.length - 1 ? `<div class="moral-box"><strong>${moralLabels[state.story.language] || moralLabels.English}</strong>${escapeHTML(state.story.moral)}</div>` : ''}<div class="page-foot"><span>✦ Ertegy Soul</span><span>${index + 1} / ${state.story.pages.length}</span></div></div>`;
+  return `<div class="paper-page right">${illustrationHTML(page, index, side)}<div class="page-kicker">Chapter ${String(index + 1).padStart(2, '0')} · ${escapeHTML(state.story.topic || 'A little wonder')}</div><div class="story-text" lang="${locale[state.story.language] || 'en-US'}"><p>${highlightedText}</p></div>${index === state.story.pages.length - 1 ? `<div class="moral-box"><strong>${moralLabels[state.story.language] || moralLabels.English}</strong>${escapeHTML(state.story.moral)}</div>` : ''}<div class="page-foot"><span>✦ Ertegy Soul</span><span>${index + 1} / ${state.story.pages.length}</span></div></div>`;
 }
 
 /** Renders the current spread and updates paper depth and navigation controls. */
@@ -237,6 +240,8 @@ export function openStory(nextStory) {
   $('#reader').classList.add('show');
   const editable = editableStory();
   $('#continueStory').disabled = !editable;
+  if (state.story.bedtime) $('#voiceSpeed').value = '0.75';
+  updateMediaOptions();
   for (const selector of ['#regeneratePage', '#funnierPage', '#calmerPage']) {
     const action = $(selector);
     action.disabled = !editable;
