@@ -1,5 +1,5 @@
 import { $, el, state, locale, moralLabels, toast } from './common.js';
-import { flip } from './book.js';
+import { flip, pageTotal } from './book.js';
 
 let narrationRun = 0;
 
@@ -27,7 +27,7 @@ export function speakCurrentPage() {
   if (!('speechSynthesis' in window)) { toast('Read-aloud is not available in this browser.'); stopNarration(); return; }
   cancelSpeech();
   const run = narrationRun;
-  const text = state.story.pages[state.pageIndex].text + (state.pageIndex === state.story.pages.length - 1 ? ` ${moralLabels[state.story.language] || moralLabels.English}. ${state.story.moral}` : '');
+  const text = state.story.pages[state.pageIndex] ? state.story.pages[state.pageIndex].text + (state.pageIndex === state.story.pages.length - 1 ? ` ${moralLabels[state.story.language] || moralLabels.English}. ${state.story.moral}` : '') : state.story.questions.join(' ');
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = locale[state.story.language] || 'en-US';
   utterance.rate = Number($('#voiceSpeed').value);
@@ -36,7 +36,7 @@ export function speakCurrentPage() {
   utterance.voice = voices.find(voice => voice.voiceURI === selected) || voices.find(voice => voice.lang.toLowerCase().startsWith(utterance.lang.slice(0, 2))) || null;
   utterance.onend = () => {
     if (!state.isNarrating || run !== narrationRun) return;
-    if ($('#autoAdvance').checked && state.pageIndex < state.story.pages.length - 1) {
+    if ($('#autoAdvance').checked && state.pageIndex < pageTotal() - 1) {
       if (state.leaf) state.leaf.speechEnded = true;
       else flip(1);
     } else stopNarration();

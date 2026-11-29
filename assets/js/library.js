@@ -105,9 +105,9 @@ function base64urlToBytes(value) {
 }
 
 async function makeShareLink() {
-  const { id, title, pages, moral, topic, language } = state.story;
+  const { id, title, pages, moral, topic, language, questions } = state.story;
   const characters = state.story.characters?.map(({ name, avatar }) => ({ name, avatar }));
-  let bytes = new TextEncoder().encode(JSON.stringify({ id, title, pages, moral, topic, language, characters }));
+  let bytes = new TextEncoder().encode(JSON.stringify({ id, title, pages, moral, topic, language, characters, questions }));
   let prefix = 'u';
   if ('CompressionStream' in window) {
     const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));

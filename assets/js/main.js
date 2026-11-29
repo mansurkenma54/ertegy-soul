@@ -9,16 +9,18 @@ import { samples, sampleSubtitles } from './samples.js';
 async function rewritePage(style) {
   if (!state.story || state.leaf || state.busy) return;
   if (!confirm(`Update page ${state.pageIndex + 1}${style === 'regenerate' ? '' : ` to feel ${style}`}?`)) return;
+  if (!state.story.pages[state.pageIndex]) return;
   const buttons = ['#regeneratePage', '#funnierPage', '#calmerPage'].map(selector => $(selector));
   buttons.forEach(button => { button.disabled = true; });
   startMagic(true);
   try {
     const result = await postStory({
-      action: 'rewrite', story: { title: state.story.title, moral: state.story.moral, pages: state.story.pages },
+      action: 'rewrite', story: { title: state.story.title, moral: state.story.moral, pages: state.story.pages, questions: state.story.questions },
       pageIndex: state.pageIndex, style, characters: state.story.characters, topic: state.story.topic,
-      language: state.story.language, ageGroup: state.story.ageGroup, length: state.story.pages.length
+      language: state.story.language, ageGroup: state.story.ageGroup, length: state.story.pages.length,
+      tone: state.story.tone, setting: state.story.setting, bedtime: state.story.bedtime, askQuestions: Boolean(state.story.questions?.length)
     });
-    const updated = normalizeStory(result, { characters: state.story.characters, topic: state.story.topic, language: state.story.language, ageGroup: state.story.ageGroup, length: state.story.pages.length });
+    const updated = normalizeStory(result, { ...state.story, length: state.story.pages.length });
     updated.id = state.story.id; updated.createdAt = state.story.createdAt;
     state.story = updated; renderPage(); renderPrintPages();
     const savedIndex = state.library.findIndex(item => item.id === state.story.id);
@@ -28,6 +30,25 @@ async function rewritePage(style) {
   finally { stopMagic(); buttons.forEach(button => { button.disabled = false; }); }
 }
 
+async function continueStory() {
+  const current = state.story;
+  if (!current || state.busy || state.isFlipping) return;
+  const meta = {
+    characters: current.characters, topic: current.topic, language: current.language, ageGroup: current.ageGroup,
+    tone: current.tone, setting: current.setting, bedtime: current.bedtime, askQuestions: Boolean(current.questions?.length),
+    length: [6, 10, 14].includes(current.pages.length) ? current.pages.length : 10
+  };
+  startMagic();
+  try {
+    const raw = await postStory({ action: 'continue', ...meta,
+      previousStory: { title: current.title, ending: current.pages.at(-1).text } });
+    stopMagic();
+    openStory(normalizeStory(raw, meta));
+    toast('Your next adventure is ready!');
+  } catch (error) {
+    stopMagic(); toast(error.message || 'The next adventure is unavailable right now.');
+  }
+}
 function updateThemeButton() {
   const light = document.body.classList.contains('light');
   $('#themeToggle').textContent = light ? '☾' : '☀';
@@ -96,6 +117,7 @@ function init() {
   $('#copyShare').addEventListener('click', copyShareLink);
   $('#regeneratePage').addEventListener('click', () => rewritePage('regenerate'));
   $('#funnierPage').addEventListener('click', () => rewritePage('funnier'));
+  $('#continueStory').addEventListener('click', continueStory);
   $('#calmerPage').addEventListener('click', () => rewritePage('calmer'));
   $('#exportLibrary').addEventListener('click', exportLibrary);
   $('#importLibrary').addEventListener('click', () => $('#libraryFile').click());

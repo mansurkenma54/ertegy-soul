@@ -17,7 +17,7 @@ export const turnAudio = new Audio('/assets/sounds/page-turn.wav');
 
 function beginLeaf(direction) {
   const index = state.pageIndex + direction;
-  if (!state.story || state.isFlipping || index < 0 || index >= state.story.pages.length) return false;
+  if (!state.story || state.isFlipping || index < 0 || index >= pageTotal()) return false;
   const sheet = $('#turnSheet');
   const spread = $('#bookSpread');
   const mobile = singlePage.matches;
@@ -176,7 +176,18 @@ export function bindBookGestures() {
   });
 }
 
+const questionHeadings = { English: 'Let’s talk about the story', Kazakh: 'Ертегі туралы әңгімелесейік', Russian: 'Поговорим о сказке' };
+/** The optional conversation page follows the authored story pages. */
+export function pageTotal() {
+  return state.story.pages.length + Number(Boolean(state.story.questions?.length));
+}
+function questionsHTML(side) {
+  const heading = questionHeadings[state.story.language] || questionHeadings.English;
+  if (side === 'left') return '<div class="paper-page left questions-art" aria-hidden="true">☾ ✦</div>';
+  return `<div class="paper-page right questions-page" lang="${locale[state.story.language] || 'en-US'}"><div class="paper-ornament" aria-hidden="true">✦ ✧ ✦</div><h3>${heading}</h3><ol>${state.story.questions.map(question => '<li>' + escapeHTML(question) + '</li>').join('')}</ol></div>`;
+}
 function pageHTML(index, side = 'right') {
+  if (index === state.story.pages.length) return questionsHTML(side);
   const page = state.story.pages[index];
   const name = state.story.characters?.[0]?.name || 'Our hero';
   if (side === 'left') return `<div class="paper-page left"><div class="paper-ornament">✦ ✧ ✦</div>${illustrationHTML(page, index, side)}<div class="image-caption">A moment from ${escapeHTML(name)}’s story</div><div class="page-foot"><span>Ertegy Soul</span><span>✦</span></div></div>`;
@@ -188,19 +199,27 @@ export function renderPage() {
   if (!state.story) return;
   $('#bookSpread').innerHTML = pageHTML(state.pageIndex, 'left') + pageHTML(state.pageIndex, 'right');
   const text = $('.story-text', $('#bookSpread'));
-  if (text.scrollHeight > text.clientHeight + 2) {
+  if (text && text.scrollHeight > text.clientHeight + 2) {
     text.classList.add('is-scrollable');
     text.tabIndex = 0;
     text.setAttribute('aria-label', 'Story text, scroll to continue');
   }
   $('#book').style.setProperty('--wing-width', ($('#book').clientWidth / 2 - 17) + 'px');
   $('#book').style.setProperty('--read-depth', Math.max(3, state.pageIndex * 1.05) + 'px');
-  $('#book').style.setProperty('--stack-depth', `${Math.max(3, (state.story.pages.length - state.pageIndex) * 1.15)}px`);
-  $('#pageIndicator').textContent = `Page ${state.pageIndex + 1} of ${state.story.pages.length}`;
+  $('#book').style.setProperty('--stack-depth', `${Math.max(3, (pageTotal() - state.pageIndex) * 1.15)}px`);
+  $('#pageIndicator').textContent = `Page ${state.pageIndex + 1} of ${pageTotal()}`;
   $('#prevButton').disabled = state.pageIndex === 0;
-  $('#nextButton').disabled = state.pageIndex === state.story.pages.length - 1;
-  $('#nextButton').textContent = state.pageIndex === state.story.pages.length - 1 ? 'The end ✦' : 'Next →';
+  $('#nextButton').disabled = state.pageIndex === pageTotal() - 1;
+  $('#nextButton').textContent = state.pageIndex === pageTotal() - 1 ? 'The end ✦' : 'Next →';
   updateFavoriteButton();
+  const reflection = state.pageIndex === state.story.pages.length;
+  for (const button of document.querySelectorAll('#regeneratePage, #funnierPage, #calmerPage')) {
+    button.disabled = reflection || !editableStory();
+  }
+}
+export function editableStory() {
+  return Boolean(state.story?.characters?.length &&
+    state.story.characters.every(person => person.relation && person.age && person.personality));
 }
 
 /** Loads a book into the reader and initializes its cover, voices, and print layout. */
@@ -216,7 +235,8 @@ export function openStory(nextStory) {
   $('#openingHero').textContent = state.story.characters?.[0]?.name || 'Ertegy Soul';
   $('#readerSubtitle').textContent = `${state.story.characters?.[0]?.name || 'A special hero'} · ${state.story.topic || 'A meaningful adventure'} · ${state.story.language || 'English'}`;
   $('#reader').classList.add('show');
-  const editable = Boolean(state.story.characters?.length && state.story.characters.every(person => person.relation && person.age && person.personality));
+  const editable = editableStory();
+  $('#continueStory').disabled = !editable;
   for (const selector of ['#regeneratePage', '#funnierPage', '#calmerPage']) {
     const action = $(selector);
     action.disabled = !editable;
@@ -241,7 +261,8 @@ function playPageTurn() {
 
 export function renderPrintPages() {
   if (!state.story) return;
-  $('#printPages').innerHTML = `<section class="print-page"><h1>${escapeHTML(state.story.title)}</h1><div class="print-emoji">☾ ✦</div><p>A story for ${escapeHTML(state.story.characters?.[0]?.name || 'you')}</p><p>Ertegy Soul</p></section>` + state.story.pages.map((page, index) => `<section class="print-page"><h2>${escapeHTML(state.story.title)} · ${index + 1}</h2><div class="print-illustration">${illustrationHTML(page, index, "left")}</div><p>${escapeHTML(page.text)}</p>${index === state.story.pages.length - 1 ? `<p class="print-moral">Moral of the Story: ${escapeHTML(state.story.moral)}</p>` : ''}</section>`).join('');
+  const reflection = state.story.questions?.length ? '<section class="print-page">' + questionsHTML('right') + '</section>' : '';
+  $('#printPages').innerHTML = `<section class="print-page"><h1>${escapeHTML(state.story.title)}</h1><div class="print-emoji">☾ ✦</div><p>A story for ${escapeHTML(state.story.characters?.[0]?.name || 'you')}</p><p>Ertegy Soul</p></section>` + state.story.pages.map((page, index) => `<section class="print-page"><h2>${escapeHTML(state.story.title)} · ${index + 1}</h2><div class="print-illustration">${illustrationHTML(page, index, "left")}</div><p>${escapeHTML(page.text)}</p>${index === state.story.pages.length - 1 ? `<p class="print-moral">Moral of the Story: ${escapeHTML(state.story.moral)}</p>` : ''}</section>`).join('') + reflection;
 }
 
 turnAudio.volume = 0.3;

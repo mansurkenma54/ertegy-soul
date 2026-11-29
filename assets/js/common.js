@@ -44,6 +44,8 @@ export const isStory = value => Boolean(value && typeof value.title === 'string'
       (person.avatar == null || (typeof person.avatar === 'string' && person.avatar.length <= 16))))) &&
   (value.topic == null || (typeof value.topic === 'string' && value.topic.length <= 100)) &&
   (value.language == null || Object.hasOwn(locale, value.language)) &&
+  (value.questions == null || (Array.isArray(value.questions) && value.questions.length === 3 &&
+    value.questions.every(item => typeof item === 'string' && item.length <= 220))) &&
   typeof value.moral === 'string' && value.moral.length <= 500);
 
 let toastTimer;

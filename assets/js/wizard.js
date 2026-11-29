@@ -161,7 +161,8 @@ export async function generateStory(event) {
   showStep(2);
   const meta = {
     characters: getCharacters(), topic: $('#topic').value.trim(), language: $('#language').value,
-    ageGroup: $('#ageGroup').value, length: Number($('#storyLength').value)
+    ageGroup: $('#ageGroup').value, length: Number($('#storyLength').value),
+    tone: $('#tone').value, setting: $('#setting').value, bedtime: $('#bedtime').checked, askQuestions: $('#askQuestions').checked
   };
   const button = $('#generateButton');
   button.disabled = true;

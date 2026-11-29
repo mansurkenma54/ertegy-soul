@@ -30,5 +30,6 @@ export function normalizeStory(raw, meta) {
     if (!hasExactName(text, main)) text = `${main} — ${text}`;
     return { text, emoji: page.emoji || '✦', illustration_prompt: page.illustration_prompt || '' };
   });
-  return { ...meta, id: uid(), title: raw.title.trim(), moral: raw.moral.trim(), pages, createdAt: new Date().toISOString() };
+  const questions = raw.questions?.map(item => item.trim());
+  return { ...meta, id: uid(), title: raw.title.trim(), moral: raw.moral.trim(), pages, questions, createdAt: new Date().toISOString() };
 }

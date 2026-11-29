@@ -289,3 +289,11 @@ body.light .magic-progress span { background: linear-gradient(90deg,#ff9ecb,#f5c
 @media (max-width: 400px) {
   .nav-button .nav-label { display: inline; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+.story-options { margin-top: 16px; }
+.story-switches { margin: 15px 0 0; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.story-switches label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 16px 4px 0; }
+.questions-art { display: grid; place-items: center; font-size: clamp(55px, 9vw, 100px); color: #956c30; }
+.questions-page h3 { font: 600 clamp(19px, 4vw, 32px)/1.2 "Playfair Display", Georgia, serif; }
+.questions-page ol { margin: 0; padding-left: 23px; font-size: clamp(16px, 2.1vw, 21px); color: var(--paper-ink); }
+.questions-page li { margin-bottom: 14px; }
+@media (max-width: 670px) { .questions-art { display: none; } }
