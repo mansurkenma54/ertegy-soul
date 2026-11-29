@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="far" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#67528e"/><stop offset="1" stop-color="#32214f"/></linearGradient>
+    <linearGradient id="near" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#352354"/><stop offset="1" stop-color="#21153c"/></linearGradient>
+    <g id="fir"><path d="M0 0 11 19H6l10 15H9l12 17H-21l12-17h-7l10-15h-5Z"/><path d="M-2 46h4v14h-4z"/></g>
+  </defs>
+  <path d="M0 441q104 2 204 67 89 54 169 0 116-72 191-44 72 16 152 63 43 27 114-8 160-101 250-59 91 40 146 10 96-60 214-40v210H0z" fill="url(#far)" opacity=".55"/>
+  <path d="M0 509q156-45 269 31t246 25q166-79 325-1 105 51 268-28t332 22v82H0z" fill="url(#near)"/>
+  <g fill="#2c1d49">
+    <use href="#fir" transform="translate(61 444) scale(.88)"/><use href="#fir" transform="translate(94 463) scale(.7)"/>
+    <use href="#fir" transform="translate(1355 464) scale(1.2)"/><use href="#fir" transform="translate(1319 492) scale(.72)"/>
+    <use href="#fir" transform="translate(1389 455) scale(1.55)"/><use href="#fir" transform="translate(1426 481) scale(.95)"/>
+  </g>
+  <path d="M0 568q114-73 294 3t301 35q123-37 251-8t319-12q168-47 275-32v86H0z" fill="#1b1232" opacity=".8"/>
+  <g fill="#ffe7a5" opacity=".68"><circle cx="195" cy="533" r="2"/><circle cx="228" cy="542" r="2"/><circle cx="1152" cy="541" r="2"/><circle cx="1186" cy="524" r="2"/><circle cx="1217" cy="529" r="1.5"/></g>
+</svg>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1040">
+  <meta name="description" content="Ertegy Soul turns the people you love into the heroes of meaningful, magical fairy tales.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ertegy Soul — Stories with heart">
+  <meta property="og:description" content="Make someone you love the hero of a magical, meaningful fairy tale.">
+  <meta property="og:url" content="https://ertegy-soul.vercel.app/">
+  <meta property="og:image" content="https://ertegy-soul.vercel.app/assets/images/og-preview.png">
+  <meta property="og:image:alt" content="Ertegy Soul gold-lettered storybook under a crescent moon">
+  <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Ertegy Soul — Stories with heart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#creator">Skip to story creator</a><div class="sky" aria-hidden="true"></div>
+  <div class="container">
+    <header class="topbar">
+      <a href="#top" class="brand" aria-label="Ertegy Soul home"><span class="brand-mark">✦</span><span>Ertegy <em>Soul</em></span></a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <button class="nav-button" id="libraryNav" type="button" aria-label="My Library"><span class="nav-label">My Library</span> 📚 <span class="count" id="libraryCount">0</span></button>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle light mode">☀</button>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <img class="hero-landscape" src="/assets/images/moonlit-hills.svg" alt="" aria-hidden="true" fetchpriority="high">
+        <div class="hero-cloud first" aria-hidden="true"></div><div class="hero-cloud second" aria-hidden="true"></div>
+        <div>
+          <span class="eyebrow">Personalized fairy tales</span>
+          <h1 id="hero-title">Every little hero<br class="desktop-break"> has a <em>story.</em></h1>
+          <p class="hero-copy">Write someone you love into a magical adventure about kindness, courage, and the little choices that matter.</p>
+          <div class="button-row"><a class="primary-button" href="#creator">✦ Create your story</a><a class="soft-button" href="#samples">Explore storybooks</a></div>
+          <p class="hero-note"><b>✧</b> English, Қазақша, Русский <span>·</span> Ages 3–12</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-moon"></div><span class="float-spark a">✧</span><span class="float-spark b">✦</span><span class="float-spark c">✧</span><div class="showcase-book"><div class="showcase-cover"><div class="cover-stars">✧ ✦ ✧ ✦ ✧ ✦</div><span class="moon">☾</span><h2>A Story Written<br>in the Stars</h2><p>an Ertegy Soul tale</p></div></div></div>
+      </section>
+      <section class="creator-section" id="creator" aria-labelledby="creator-title">
+        <div class="section-head"><div><span class="section-tag">The story studio</span><h2 id="creator-title">Make it their story</h2><p>A few little details are all we need to make a world just for them.</p></div></div>
+        <form class="creator-panel panel" id="storyForm" novalidate>
+          <div class="wizard-progress" aria-label="Story creation progress"><span class="wizard-step active" data-progress="0">1 <b>Characters</b></span><span class="wizard-step" data-progress="1">2 <b>Topic & values</b></span><span class="wizard-step" data-progress="2">3 <b>Language & age</b></span></div>
+          <div class="wizard-panel active" data-step="0">
+            <div class="form-heading"><h3>Meet your heroes</h3><span class="tiny-label">Start with the main character</span></div>
+            <div id="characters"></div>
+            <button class="add-character" id="addCharacter" type="button">＋ Add another character</button>
+          </div>
+          <div class="wizard-panel" data-step="1">
+            <div class="form-heading"><h3>Choose the heart of the tale</h3><span class="tiny-label">A value to explore</span></div>
+            <div class="field"><label for="topic">What should this story be about? <span aria-hidden="true">✦</span></label><input id="topic" name="topic" type="text" placeholder="e.g. kindness, sharing, trying something new" maxlength="100" required></div>
+            <div class="chips" id="topicChips" aria-label="Popular story topics"></div>
+            <p class="wizard-hint">Write your topic in English. You’ll choose the story language next.</p>
+          </div>
+          <div class="wizard-panel" data-step="2">
+            <div class="form-heading"><h3>Set the reading mood</h3><span class="tiny-label">Almost there</span></div>
+            <div class="choice-row">
+              <div class="field"><label for="language">Story language</label><select id="language"><option value="English">English</option><option value="Kazakh">Қазақша · Kazakh</option><option value="Russian">Русский · Russian</option></select></div>
+              <div class="field"><label for="ageGroup">Reading age</label><select id="ageGroup"><option value="3-5">Ages 3–5</option><option value="6-8" selected>Ages 6–8</option><option value="9-12">Ages 9–12</option></select></div>
+            </div>
+            <div class="field length-field"><label for="storyLength">Story length</label><select id="storyLength"><option value="6">Short · 6 pages</option><option value="10" selected>Medium · 10 pages</option><option value="14">Long · 14 pages</option></select></div>
+            <p class="wizard-hint">Use a first name or nickname when writing about a real person.</p>
+          </div>
+          <div class="wizard-footer"><button type="button" class="soft-button" id="wizardBack" hidden>← Back</button><p class="status" id="formStatus" role="alert" aria-live="assertive"></p><button type="button" class="primary-button" id="wizardNext">Continue →</button><button class="primary-button" id="generateButton" type="submit" hidden>✦ Write my story →</button></div>
+        </form>
+      </section>
+      <section class="samples-section" id="samples" aria-labelledby="samples-title"><div class="section-head"><div><span class="section-tag">Sample storybooks</span><h2 id="samples-title">A shelf of little wonders</h2><p>Try the book before writing your own. Each tale opens instantly.</p></div></div><div class="sample-grid" id="sampleGrid"></div></section>
+      <section class="book-section" id="reader" aria-labelledby="readerTitle" tabindex="-1"><div class="reader-top"><div><span class="section-tag">Your storybook</span><h2 id="readerTitle">Your story</h2><p id="readerSubtitle">A tale made with heart</p></div><div class="reader-actions"><button class="nav-button" id="favoriteButton" type="button" title="Save to library">☆ Save</button><button class="nav-button" id="narrateButton" type="button" title="Read aloud">🔊 Read aloud</button><button class="icon-button" id="soundButton" type="button" aria-label="Mute page turns" title="Mute page turns">♫</button><button class="nav-button" id="printButton" type="button" title="Print or save as PDF">🖨 Print / PDF</button><button class="nav-button" id="shareButton" type="button" title="Share this story">↗ Share</button></div></div>
+        <div class="reading-tools"><label>Voice <select id="voiceSelect" aria-label="Narration voice"><option value="">Default voice</option></select></label><label>Speed <select id="voiceSpeed" aria-label="Narration speed"><option value="0.75">Gentle</option><option value="1" selected>Normal</option><option value="1.2">Lively</option></select></label><label class="checkbox-label"><input type="checkbox" id="autoAdvance"> Auto-advance</label><span class="reading-tools-spacer"></span><button type="button" class="soft-button" id="regeneratePage">✦ Regenerate this page</button><button type="button" class="soft-button" id="funnierPage">☺ Funnier</button><button type="button" class="soft-button" id="calmerPage">☾ Calmer</button></div>
+        <div class="reader-stage"><div class="book" id="book"><div class="book-spine"></div><div class="book-spread" id="bookSpread" tabindex="0" role="group" aria-label="Storybook pages"></div><div class="turn-shadow" id="turnShadow" aria-hidden="true"></div><div class="turn-sheet" id="turnSheet" aria-hidden="true"></div><div class="cover-overlay" id="coverOverlay" aria-hidden="true"><div class="cover-face front"><span class="cover-decoration">✦ · ✧ · ✦</span><span class="moon">☾</span><h3 id="openingTitle">Your story</h3><small id="openingHero"></small></div><div class="cover-face back">✦</div></div></div><div class="reader-controls"><button class="soft-button" id="prevButton" type="button">← Previous</button><span class="page-indicator" id="pageIndicator" aria-live="polite" aria-atomic="true"></span><button class="primary-button" id="nextButton" type="button">Next →</button></div><p class="reader-tip">Tap a page or use ← → to turn it · Swipe on your phone</p></div>
+        <div class="button-row" style="justify-content:center;margin-top:25px"><a class="soft-button" href="#creator">✦ Create another story</a></div>
+      </section>
+      <section class="library-section" id="library" aria-labelledby="libraryTitle"><div class="section-head"><div><span class="section-tag">Your keepsakes</span><h2 id="libraryTitle">My Library</h2><p>Your saved stories stay in this browser.</p></div><div class="button-row"><button class="soft-button" id="exportLibrary" type="button">↓ Export JSON</button><button class="soft-button" id="importLibrary" type="button">↑ Import JSON</button><input id="libraryFile" type="file" accept="application/json,.json" hidden></div></div><div class="library-grid" id="libraryGrid"></div></section>
+    </main>
+    <footer class="footer"><span><b>✦ Ertegy Soul</b> · Stories that stay with you.</span><span>Dreamed up for little hearts, everywhere. ☾</span></footer>
+  </div>
+  <dialog class="storybook-dialog" id="shareDialog" aria-labelledby="shareTitle">
+    <form method="dialog" class="dialog-inner">
+      <h2 id="shareTitle">Share this story</h2>
+      <p>The link includes the story and character names. Anyone with the link can read it.</p>
+      <label class="field">Story link <input id="shareLink" type="url" readonly></label>
+      <div class="button-row"><button class="soft-button" value="close">Close</button><button class="primary-button" type="button" id="copyShare">Copy link</button></div>
+      <p id="shareStatus" role="status"></p>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="print-pages" id="printPages" style="display:none"></div><div class="magic-overlay" id="magicOverlay" role="status" aria-live="polite" aria-hidden="true"><div class="magic-content"><div class="magic-orb">✦</div><h2 id="magicTitle">Writing your story…</h2><p id="magicMessage">Gathering moonbeams and brave ideas.</p><div class="magic-progress"><span></span></div></div></div>
+  <script src="/assets/samples.js" defer></script>
+  <script src="/assets/book.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

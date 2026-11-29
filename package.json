@@ -1,0 +1,8 @@
+{
+  "name": "ertegy-soul",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personalized children's fairy tales in a magical page-turning book",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=20" }
+}

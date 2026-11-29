@@ -1,0 +1,14 @@
+{
+  "name": "Ertegy Soul — Stories with heart",
+  "short_name": "Ertegy Soul",
+  "description": "Personal fairy tales with heart.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a1040",
+  "theme_color": "#1a1040",
+  "icons": [
+    { "src": "/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
