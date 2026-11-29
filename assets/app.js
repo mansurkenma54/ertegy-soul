@@ -17,6 +17,8 @@ const avatars = ['🧒', '👧', '👦', '👩', '👨', '👵', '👴', '🧑�
 const tones = ['gold', 'mint', 'blue', 'pink'];
 const LIBRARY_KEY = 'ertegy-soul-library-v1';
 const THEME_KEY = 'ertegy-soul-theme-v1';
+const locale = { English: 'en-US', Kazakh: 'kk-KZ', Russian: 'ru-RU' };
+const moralLabels = { English: 'Moral of the Story', Kazakh: 'Ертегінің өнегесі', Russian: 'Мораль сказки' };
 const readStorage = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const writeStorage = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
 const uid = () => `story-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -46,8 +48,6 @@ let isNarrating = false;
 let muted = readStorage('ertegy-soul-muted') === 'true';
 let narrationRun = 0;
 let busy = false;
-const locale = { English: 'en-US', Kazakh: 'kk-KZ', Russian: 'ru-RU' };
-const moralLabels = { English: 'Moral of the Story', Kazakh: 'Ертегінің өнегесі', Russian: 'Мораль сказки' };
 let toastTimer;
 let loadingTimer;
 const turnAudio = new Audio('/assets/sounds/page-turn.wav');
