@@ -129,6 +129,9 @@ body.light { --gold: #d49a23; --pink: #b94879; --mint: #227f6b; }
 body { isolation: isolate; }
 .sky { inset: -18px; }
 .sky::after { display: none; }
+.sky .star { background: #fff3c9; box-shadow: 0 0 7px 1px #ffe58e80; }
+.sky .star:nth-child(4n) { width: 4px; height: 4px; }
+body.light .sky .star { background: #9a76ae; box-shadow: none; }
 .hero { position: relative; isolation: isolate; min-height: 620px; gap: clamp(28px,5vw,84px); padding: 70px 0 115px; }
 .hero > :not(.hero-landscape, .hero-cloud) { position: relative; z-index: 1; }
 .hero-landscape { pointer-events: none; position: absolute; z-index: -1; width: 100vw; height: 100%; left: 50%; bottom: 0; transform: translateX(-50%); object-fit: cover; object-position: center bottom; mask-image: linear-gradient(#000 0 77%, transparent 100%); opacity: .92; }
@@ -230,6 +233,7 @@ body.light .magic-progress span { background: linear-gradient(90deg,#ff9ecb,#f5c
 #shareStatus:empty { display: none; }
 .reading-tools .soft-button { font-size: 13px; min-height: 40px; }
 .reading-tools label { font-size: 13px; }
+.reading-tools { background: color-mix(in srgb, var(--panel) 91%, transparent); }
 .wizard-panel { min-height: 0; }
 .wizard-footer .status:empty { min-height: 0; }
 .sample-card h3, .library-cover strong { overflow-wrap: anywhere; }
@@ -243,7 +247,7 @@ body.light .magic-progress span { background: linear-gradient(90deg,#ff9ecb,#f5c
   .hero-copy { max-width: 350px; margin-bottom: 23px; }
   .hero-note { margin-top: 15px; }
   .hero-art { min-height: 285px; }
-  .hero-moon { width: 66px; top: 0; right: 6%; box-shadow: -9px 6px 0 #ffe6a9; }
+  .hero-moon { width: 66px; top: -15px; right: 4%; box-shadow: -9px 6px 0 #ffe6a9; }
   body.light .hero-moon { box-shadow: -9px 6px 0 #a16f95; }
   .hero-orbit { width: min(320px,87%); }
   .showcase-book { width: min(220px,62%); aspect-ratio: .93; }
@@ -255,6 +259,7 @@ body.light .magic-progress span { background: linear-gradient(90deg,#ff9ecb,#f5c
   .showcase-cover::before, .cover-face.front::before { inset: 16px; }
   .hero-landscape { height: 82%; object-position: 62% bottom; }
   .book { height: 480px; }
+  .book-spread .story-text, .leaf-content .story-text { align-items: flex-start; }
   .book::before { inset: -4px -5px -23px; }
   .book::after { left: -3px; right: -3px; }
   .book-spine { display: block; left: 0; width: 7px; background: linear-gradient(90deg,#5f46354a,transparent); }

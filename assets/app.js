@@ -270,15 +270,17 @@ async function generateStory(event) {
   }
 }
 
-// SVG scenery is assembled locally from safe fixed shapes. No model-generated markup enters the DOM.
+// These keywords select local SVG artwork from the model's description.
+const sceneThemes = [
+  ['yurt', /yurt|steppe|dombra|юрта|степь|домбр|киіз үй|дала|домбыра/i],
+  ['castle', /castle|palace|tower|замок|дворец|сарай|қамал/i],
+  ['sea', /\bsea\b|ocean|boat|island|beach|river|stream|море|река|теңіз|өзен/i],
+  ['forest', /forest|tree|fox|hedgehog|woods|лес|дерев|орман|ағаш/i],
+  ['garden', /garden|flower|bee|carrot|сад|цвет|гүл|бақ/i]
+];
 function sceneKind(page) {
-  const words = `${page.illustration_prompt || ''} ${page.text || ''}`.toLowerCase();
-  if (/yurt|steppe|dombra|юрта|степь|домбр|киіз үй|дала|домбыра/.test(words)) return 'yurt';
-  if (/sea\b|ocean|boat|island|beach|river|stream|море|река|теңіз|өзен/.test(words)) return 'sea';
-  if (/castle|palace|tower|замок|дворец|сарай|қамал/.test(words)) return 'castle';
-  if (/forest|tree|fox|hedgehog|woods|лес\b|дерев|орман|ағаш/.test(words)) return 'forest';
-  if (/garden|flower|bee|carrot|сад\b|цвет|гүл|бақ/.test(words)) return 'garden';
-  return 'village';
+  const from = text => sceneThemes.find(([, pattern]) => pattern.test(text || ''))?.[0];
+  return from(page.illustration_prompt) || from(page.text) || 'village';
 }
 function sceneSVG(page) {
   const kind = sceneKind(page);
@@ -346,6 +348,12 @@ function openStory(nextStory) {
   $('#openingHero').textContent = story.characters?.[0]?.name || 'Ertegy Soul';
   $('#readerSubtitle').textContent = `${story.characters?.[0]?.name || 'A special hero'} · ${story.topic || 'A meaningful adventure'} · ${story.language || 'English'}`;
   $('#reader').classList.add('show');
+  const editable = Boolean(story.characters?.length && story.characters.every(person => person.relation && person.age && person.personality));
+  for (const selector of ['#regeneratePage', '#funnierPage', '#calmerPage']) {
+    const action = $(selector);
+    action.disabled = !editable;
+    action.title = editable ? '' : 'Page edits are available in the original story.';
+  }
   renderPage(); renderPrintPages(); populateVoices();
   $('#reader').focus({ preventScroll: true });
   scrollToNode($('#reader'));
@@ -501,7 +509,9 @@ function base64urlToBytes(value) {
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 async function makeShareLink() {
-  let bytes = new TextEncoder().encode(JSON.stringify(story));
+  const { id, title, pages, moral, topic, language } = story;
+  const characters = story.characters?.map(({ name, avatar }) => ({ name, avatar }));
+  let bytes = new TextEncoder().encode(JSON.stringify({ id, title, pages, moral, topic, language, characters }));
   let prefix = 'u';
   if ('CompressionStream' in window) {
     const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));

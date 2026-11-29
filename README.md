@@ -22,7 +22,7 @@ Personalized children's fairy tales starring the people you choose. The browser 
 - Desktop uses a two-page spread. Mobile uses one illustrated page. Turn with a click, drag, swipe, Previous/Next, or the arrow keys while focus is in the reader.
 - Narration uses voices installed or exposed by the device. Kazakh and Russian voice availability varies by browser and operating system.
 - Print / PDF opens your browser's print dialog. Choose Save as PDF to make a PDF.
-- Favorites live in browser storage. Export or import them as JSON to back them up or move them. Share links embed the story in the URL fragment and can be opened by anyone who receives the link.
+- Favorites live in browser storage. Export or import them as JSON to back them up or move them. Share links embed the story, character names, and avatars in the URL fragment. Anyone who receives the link can open it. Page edits use the original copy and its character brief.
 - The story brief goes to Anthropic. Enter a first name or nickname and general personality traits. Avoid sensitive details. The Anthropic credential stays on the server.
 - The rate limiter allows 12 requests per IP every 15 minutes on each warm function instance. Vercel can spin up independent instances, so the limit is best-effort.
 - Child-safety rules are sent in the server's system prompt. The function checks structure and screens for several unsafe terms. Generated stories can still benefit from an adult preview.
