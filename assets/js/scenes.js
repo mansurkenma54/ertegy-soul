@@ -14,7 +14,9 @@ const sceneThemes = [
 
 export function sceneKind(page) {
   const from = text => sceneThemes.find(([, pattern]) => pattern.test(text || ''))?.[0];
-  return from(page.illustration_prompt) || from(page.text) || ({forest:'forest',sea:'sea',castle:'castle',steppe:'steppe',space:'space'}[state.story?.setting]) || 'village';
+  const setting = String(state.story?.setting || '');
+  const fallback = ['forest', 'sea', 'castle', 'steppe', 'space'].includes(setting) ? setting : 'village';
+  return from(page.illustration_prompt) || from(page.text) || fallback;
 }
 
 export function sceneSVG(page) {

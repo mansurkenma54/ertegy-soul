@@ -19,7 +19,7 @@ async function moderate(text) {
 function renderBrief(value) {
   if (!SETTINGS.has(value.scene) || !/^[a-f0-9]{16,64}$/.test(value.style || '') ||
       !Array.isArray(value.characters) || value.characters.length > 5 ||
-      value.characters.some(character => !/^[0-9]{1,2}$/.test(String(character)) || character > 11)) return null;
+      value.characters.some(character => !Number.isInteger(character) || character < 0 || character > 11)) return null;
   const characters = ['a child with a green scarf','a girl with dark braids','a boy in blue overalls','a woman in a violet jacket',
     'a man in a blue sweater','a grandmother in a teal shawl','a grandfather with round spectacles','a curly-haired child in ochre',
     'a red-haired child with a striped scarf','an older person in a silver coat','a young artist with an orange vest','a young explorer with a pink cap'];
@@ -46,7 +46,7 @@ function mediaHandler(kind) {
     if (!text) return res.status(400).json({ error: 'Check the page details.' });
     const key = kind + ':' + hash(JSON.stringify([text, input.language, input.bedtime]));
     try {
-      const existing = await cached(key).catch(() => null);
+      const existing = isArt ? await cached(key).catch(() => null) : null;
       if (existing) return send(res, existing, isArt);
       if (!await quota(kind + ':ip:' + hash(peer(req)), isArt ? 6 : 18, 3600) ||
           !await quota(kind + ':global', isArt ? 80 : 300, 3600)) return res.status(429).json({ error: 'Enhanced media is busy. Try again later.' });
@@ -59,7 +59,7 @@ function mediaHandler(kind) {
           response_format: 'mp3' });
       const data = isArt ? (await upstream.json()).data?.[0]?.b64_json : Buffer.from(await upstream.arrayBuffer()).toString('base64');
       if (typeof data !== 'string' || !data || data.length > 1600000 || !/^[a-z0-9+/=]+$/i.test(data)) throw new Error('Invalid media');
-      await remember(key, data, isArt ? 604800 : 86400).catch(() => {});
+      if (isArt) await remember(key, data, 604800).catch(() => {});
       return send(res, data, isArt);
     } catch {
       return res.status(502).json({ error: 'Enhanced media is resting. You can still use the storybook.' });

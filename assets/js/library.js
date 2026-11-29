@@ -1,5 +1,6 @@
 import { $, el, state, isStory, toast, escapeHTML, LIBRARY_KEY, readStorage, writeStorage, uid } from './common.js';
 import { openStory, renderPrintPages } from './book.js';
+import { t } from './i18n.js';
 
 const linkKey = 'ertegy-soul-cloud-links-v1';
 let shareSnapshot = null;
@@ -56,14 +57,14 @@ export function renderLibrary() {
     if (Array.isArray(item.tags) && item.tags.length) wrap.append(el('small', 'library-tags', item.tags.join(' · ')));
     star.addEventListener('click', () => { item.starred = !item.starred; saveLibrary(); });
     tags.addEventListener('click', () => {
-      const entered = prompt('Edit tags, separated by commas:', Array.isArray(item.tags) ? item.tags.join(', ') : '');
+      const entered = prompt(t('Edit tags, separated by commas:'), Array.isArray(item.tags) ? item.tags.join(', ') : '');
       if (entered === null) return;
       item.tags = [...new Set(entered.split(',').map(value => value.trim().slice(0, 28)).filter(Boolean))].slice(0, 8);
       saveLibrary();
     });
     $('.library-cover', wrap).addEventListener('click', () => openStory(item));
     $('.rename-story', wrap).addEventListener('click', () => {
-      const title = prompt('New title for this story:', item.title);
+      const title = prompt(t('New title for this story:'), item.title);
       if (title === null) return;
       const trimmed = title.trim();
       if (!trimmed || trimmed.length > 150) { toast('Please enter a title under 150 characters.'); return; }
