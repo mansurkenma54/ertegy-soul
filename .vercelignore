@@ -7,4 +7,5 @@ test/
 playwright.config.cjs
 playwright-report/
 test-results/
+public/
 README.md

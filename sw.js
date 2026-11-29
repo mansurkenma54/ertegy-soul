@@ -1,9 +1,9 @@
 'use strict';
 
 const PREFIX = 'ertegy-soul-';
-const CACHE = PREFIX + 'v7';
+const CACHE = PREFIX + 'v8';
 const CORE = [
-  '/', '/index.html', '/manifest.webmanifest', '/assets/style.css',
+  '/', '/privacy', '/manifest.webmanifest', '/assets/style.css',
   '/assets/js/common.js', '/assets/js/wizard.js', '/assets/js/api.js', '/assets/js/scenes.js', '/assets/js/book.js', '/assets/js/narration.js', '/assets/js/media.js', '/assets/js/epub.js', '/assets/js/install.js', '/assets/js/parent.js', '/assets/js/profiles.js', '/assets/js/library.js', '/assets/js/main.js', '/assets/js/samples.js', '/assets/images/favicon.svg',
   '/assets/js/i18n.js', '/assets/i18n/kk.json', '/assets/i18n/ru.json',
   '/assets/images/moonlit-hills.svg', '/assets/images/icon-192.png',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', event => {
       return await fetch(request);
     } catch {
       const cache = await caches.open(CACHE);
-      return await cache.match(request.mode === 'navigate' ? '/' : url.pathname) || Response.error();
+      return await cache.match(request.mode === 'navigate' && url.pathname !== '/privacy' ? '/' : url.pathname) || Response.error();
     }
   })());
 });

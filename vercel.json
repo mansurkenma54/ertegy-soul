@@ -1,11 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "cleanUrls": true,
   "functions": {
-    "api/generate.js": {
-      "maxDuration": 125
-    }
+    "api/generate.js": { "maxDuration": 125 },
+    "api/illustrate.js": { "maxDuration": 65 },
+    "api/narrate.js": { "maxDuration": 95 }
   },
   "headers": [
     {

@@ -1,6 +1,6 @@
 'use strict';
 
-const { isIP } = require('node:net');
+const { hash, originAllowed, peer, quota } = require('../server/platform');
 
 // Vercel Node function. No credentials or private prompts are sent to the browser.
 const MODEL = 'claude-sonnet-4-6';
@@ -10,9 +10,10 @@ const ALLOWED_LENGTHS = new Set([6, 8, 10, 14]); // 8 also supports editing the 
 const ALLOWED_STYLES = new Set(['regenerate', 'funnier', 'calmer']);
 const TONES = new Set(['calm', 'adventurous', 'funny']);
 const SETTINGS = new Set(['any', 'forest', 'sea', 'space', 'steppe', 'castle']);
-const LIMIT = 12;
-const WINDOW_MS = 15 * 60 * 1000;
-const visits = new Map(); // Best-effort per-instance limiter. See README for a durable production option.
+const IP_LIMIT = 12;
+const IP_WINDOW = 15 * 60;
+const GLOBAL_WINDOW = 60 * 60;
+const recent = new Map(); // Volatile only. Personalized drafts never enter the Redis cache.
 const TOPIC_PATTERN = /^[A-Za-z][A-Za-z\s,'’.&-]*$/;
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\p{N} .’'\-]*$/u;
 const avatars = new Set(['🧒', '👧', '👦', '👩', '👨', '👵', '👴', '🧑‍🦱', '🧑‍🦰', '🧑‍🦳', '🧑‍🎨', '🧑‍🚀']);
@@ -99,23 +100,33 @@ function validateInput(body) {
   return { topic, language: body.language, ageGroup: body.ageGroup, length: body.length, characters,
     tone: body.tone || 'calm', setting: body.setting || 'any', bedtime: body.bedtime === true, askQuestions: body.askQuestions === true };
 }
-function checkRateLimit(req, res) {
-  const forwarded = String(req.headers['x-vercel-forwarded-for'] || '').split(',')[0].trim();
-  const ip = process.env.VERCEL && isIP(forwarded) ? forwarded : req.socket?.remoteAddress || 'unknown';
+async function checkRateLimit(req, res) {
+  if (await quota('story:ip:' + hash(peer(req)), IP_LIMIT, IP_WINDOW)) return true;
+  res.setHeader('Retry-After', String(IP_WINDOW));
+  return false;
+}
+async function freshStory(details, previous, deadline) {
+  const key = hash(JSON.stringify([details, previous]));
+  const existing = recent.get(key);
   const now = Date.now();
-  if (visits.size >= 3000) for (const [key, value] of visits) if (value.reset <= now) visits.delete(key);
-  const entry = visits.get(ip);
-  if (!entry || entry.reset <= now) {
-    if (!entry && visits.size >= 3000) { res.setHeader('Retry-After', '60'); return false; }
-    visits.set(ip, { count: 1, reset: now + WINDOW_MS });
-    return true;
+  if (existing?.expiresAt > now) return existing.promise;
+  if (recent.size >= 22) {
+    for (const [id, value] of recent) if (value.expiresAt <= now) recent.delete(id);
+    if (recent.size >= 22) recent.delete(recent.keys().next().value);
   }
-  if (entry.count >= LIMIT) {
-    res.setHeader('Retry-After', String(Math.ceil((entry.reset - now) / 1000)));
-    return false;
-  }
-  entry.count += 1;
-  return true;
+  const entry = { expiresAt: now + 120000 };
+  entry.promise = (async () => {
+    if (!await quota('story:global', 80, GLOBAL_WINDOW)) {
+      throw Object.assign(new Error('The studio has reached its hourly story limit. Try again later.'), { status: 429, cooldown: GLOBAL_WINDOW });
+    }
+    const result = await generate(details, previous, deadline);
+    entry.expiresAt = Date.now() + 45000;
+    setTimeout(() => { if (recent.get(key) === entry) recent.delete(key); }, 45000).unref();
+    return result;
+  })();
+  recent.set(key, entry);
+  try { return await entry.promise; }
+  catch (error) { if (recent.get(key) === entry) recent.delete(key); throw error; }
 }
 function cleanOutput(parsed, details, rewrite = false) {
   if (!parsed || typeof parsed !== 'object') throw new Error('Invalid model JSON');
@@ -249,6 +260,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Use POST to create a story.' });
   }
+  if (!originAllowed(req)) return res.status(403).json({ error: 'Use the Ertegy Soul story studio.' });
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return res.status(415).json({ error: 'Send story details as JSON.' });
   if (Number(req.headers['content-length'] || 0) > 50000) return res.status(413).json({ error: 'Those story details are too long.' });
   try {
@@ -258,15 +270,23 @@ module.exports = async function handler(req, res) {
     if (Buffer.byteLength(JSON.stringify(body) || '') > 50000) return res.status(413).json({ error: 'Those story details are too long.' });
     const details = validateInput(body);
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'AI stories are taking a little rest. Try a sample story below.' });
-    if (!checkRateLimit(req, res)) return res.status(429).json({ error: 'Please wait a little before creating another story.' });
+    if (!await checkRateLimit(req, res)) return res.status(429).json({ error: 'Please wait a little before creating another story.' });
     const deadline = Date.now() + 116000;
     const previous = body.action === 'continue' ?
       { title: field(body.previousStory?.title, 'Previous title', 150), ending: field(body.previousStory?.ending, 'Previous ending', 2500) } : null;
-    const result = body.action === 'rewrite' ? await rewrite(details, body, deadline) : await generate(details, previous, deadline);
+    let result;
+    if (body.action === 'rewrite') {
+      if (!await quota('story:global', 80, GLOBAL_WINDOW)) {
+        res.setHeader('Retry-After', String(GLOBAL_WINDOW));
+        return res.status(429).json({ error: 'The studio has reached its hourly story limit. Try again later.' });
+      }
+      result = await rewrite(details, body, deadline);
+    } else result = await freshStory(details, previous, deadline);
     return res.status(200).json(result);
   } catch (error) {
     const status = error instanceof InputError ? error.status : error.status || 502;
-    if (status >= 500) console.error('Story generation failed with status', status);
+    if (error.cooldown) res.setHeader('Retry-After', String(error.cooldown));
+    if (status >= 500) console.error(JSON.stringify({ component: 'story-api', event: 'request_failed', status }));
     return res.status(status).json({ error: status >= 500 ? 'The story studio is resting right now. Try again or open a sample story.' : error.message });
   }
 };

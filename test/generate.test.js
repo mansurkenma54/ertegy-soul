@@ -13,8 +13,8 @@ const approved = { decision: 'approve', correction: '' };
 let nextClient = 0;
 
 function request(body, options = {}) {
-  const { method = 'POST', contentType = 'application/json', ip = 'client-' + (++nextClient) } = options;
-  const headers = { 'content-type': contentType };
+  const { method = 'POST', contentType = 'application/json', ip = 'client-' + (++nextClient), origin } = options;
+  const headers = { 'content-type': contentType, origin, host: 'ertegy-soul.vercel.app' };
   const req = { method, headers, body, socket: { remoteAddress: ip } };
   const res = {
     headers: {},
@@ -51,6 +51,7 @@ test('validates requests, strips markup, and keeps exact name spelling and spaci
   assert.equal((await request('{bad JSON')).code, 400);
   assert.equal((await request({ ...brief, misc: 'a'.repeat(50001) })).code, 413);
   assert.equal((await request(brief, { contentType: 'text/plain' })).code, 415);
+  assert.equal((await request(brief, { origin: 'https://another.example' })).code, 403);
   const get = await request(brief, { method: 'GET' });
   assert.equal(get.code, 405);
   assert.equal(get.headers.Allow, 'POST');
@@ -86,7 +87,7 @@ test('uses server-side Claude structured outputs and retries malformed JSON once
 
 test('rejects unsafe output and returns a generic error after two invalid responses', async t => {
   const mock = useProvider(t, async () => reply({ ...story, moral: 'Use weapons.' }));
-  const response = await request(brief);
+  const response = await request({ ...brief, topic: 'Unsafe draft review' });
   assert.equal(mock.mock.callCount(), 2);
   assert.equal(response.code, 502);
   assert.match(response.data.error, /sample/i);
@@ -110,12 +111,13 @@ test('rewrites only the selected page and keeps neighboring text and art intact'
 
 test('limits repeat calls by client IP', async t => {
   const mock = useProvider(t, async (_url, options) => reply(JSON.parse(JSON.parse(options.body).messages[0].content).draft ? approved : story));
-  for (let i = 0; i < 12; i++) assert.equal((await request(brief, { ip: '192.0.2.21' })).code, 200);
-  const limited = await request(brief, { ip: '192.0.2.21' });
+  const distinct = { ...brief, topic: 'Kindness rate limit' };
+  for (let i = 0; i < 12; i++) assert.equal((await request(distinct, { ip: '192.0.2.21' })).code, 200);
+  const limited = await request(distinct, { ip: '192.0.2.21' });
   assert.equal(limited.code, 429);
   assert.ok(Number(limited.headers['Retry-After']) > 0);
-  assert.equal((await request(brief, { ip: '192.0.2.22' })).code, 200);
-  assert.equal(mock.mock.callCount(), 26);
+  assert.equal((await request(distinct, { ip: '192.0.2.22' })).code, 200);
+  assert.equal(mock.mock.callCount(), 2);
 });
 
 test('generates a sequel and honors a required language correction and questions', async t => {
@@ -145,6 +147,32 @@ test('retries a structurally valid draft rejected by moderation', async t => {
     const message = JSON.parse(JSON.parse(options.body).messages[0].content);
     return reply(message.draft ? (++reviews === 1 ? { decision: 'reject', correction: '' } : approved) : story);
   });
-  assert.equal((await request(brief)).code, 200);
+  assert.equal((await request({ ...brief, topic: 'Draft moderation' })).code, 200);
   assert.equal(mock.mock.callCount(), 4);
+});
+
+test('handles all 27 language, reader age, and length combinations', async t => {
+  const localized = {
+    English: ['Aru’s Garden', 'Aru waved. The owl smiled. Aru opened the garden gate.', 'Kindness opens doors.'],
+    Kazakh: ['Арудың бағы', 'Ару қол бұлғады. Үкі жымиып қойды. Ару бақтың қақпасын ашты.', 'Мейірім жақындастырады.'],
+    Russian: ['Сад Ару', 'Ару помахала рукой. Сова улыбнулась. Ару открыла садовую калитку.', 'Доброта сближает.']
+  };
+  useProvider(t, async (_url, options) => {
+    const input = JSON.parse(JSON.parse(options.body).messages[0].content);
+    if (input.draft) return reply(approved);
+    const [title, prose, moral] = localized[input.language];
+    return reply({ title, pages: Array(input.length).fill({ ...page, text: prose }), moral });
+  });
+  for (const [language, [title]] of Object.entries(localized)) {
+    for (const ageGroup of ['3-5', '6-8', '9-12']) {
+      for (const length of [6, 10, 14]) {
+        const name = language === 'English' ? 'Aru' : 'Ару';
+        const result = await request({ ...brief, topic: 'Friendship matrix', language, ageGroup, length, characters: [{ ...hero, name }] });
+        assert.equal(result.code, 200, language + '/' + ageGroup + '/' + length);
+        assert.equal(result.data.title, title);
+        assert.equal(result.data.pages.length, length);
+        assert.ok(result.data.pages.every(item => item.text.includes(name)));
+      }
+    }
+  }
 });

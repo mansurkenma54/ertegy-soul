@@ -5,7 +5,8 @@
   "description": "Personalized children's fairy tales in a magical page-turning book",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "build": "node scripts/build.cjs"
   },
   "engines": {
     "node": ">=20"
