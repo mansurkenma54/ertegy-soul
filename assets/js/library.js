@@ -2,6 +2,7 @@ import { $, el, state, isStory, toast, escapeHTML, LIBRARY_KEY, readStorage, wri
 import { openStory, renderPrintPages } from './book.js';
 import { icon, labelIcon } from './icons.js';
 import { askAction } from './dialog.js';
+import { isProjectStory, projectHash } from './project-story.js';
 
 const linkKey = 'ertegy-soul-cloud-links-v1';
 let shareSnapshot = null;
@@ -138,7 +139,7 @@ function base64urlToBytes(value) {
 
 function publicSnapshot() {
   const { id, title, moral, topic, language, questions, source } = state.story;
-  const pages = state.story.pages.map(({ text, illustration_prompt, emoji }) => ({ text, illustration_prompt, emoji }));
+  const pages = state.story.pages.map(({ heading, text, illustration_prompt, emoji }) => ({ heading, text, illustration_prompt, emoji }));
   const characters = state.story.characters?.map(({ name, avatar }) => ({ name, avatar }));
   return { id, title, pages, moral, topic, language, characters, questions, source };
 }
@@ -196,10 +197,17 @@ export async function decodeSharedStory() {
 export async function shareStory() {
   if (!state.story) return;
   try {
-    shareSnapshot = publicSnapshot();
-    const link = existingLink(shareSnapshot.id);
-    setShareURL(link ? cloudURL(link.id) : await makeShareLink(shareSnapshot), Boolean(link));
-    $('#shareStatus').textContent = link ? 'This 7-day link is active.' : '';
+    if (isProjectStory(state.story)) {
+      shareSnapshot = null;
+      setShareURL(new URL('/' + projectHash, location.origin).href, false);
+      $('#createCloudShare').hidden = true;
+      $('#shareStatus').textContent = 'This link opens the six-page research storybook.';
+    } else {
+      shareSnapshot = publicSnapshot();
+      const link = existingLink(shareSnapshot.id);
+      setShareURL(link ? cloudURL(link.id) : await makeShareLink(shareSnapshot), Boolean(link));
+      $('#shareStatus').textContent = link ? 'This 7-day link is active.' : '';
+    }
     $('#shareDialog').showModal();
     $('#shareLink').focus();
     $('#shareLink').select();

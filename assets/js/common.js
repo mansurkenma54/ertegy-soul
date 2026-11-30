@@ -38,6 +38,7 @@ export const isStory = value => Boolean(value && typeof value.title === 'string'
   (value.id == null || (typeof value.id === 'string' && value.id.length <= 100)) &&
   Array.isArray(value.pages) && value.pages.length >= 1 && value.pages.length <= 14 &&
   value.pages.every(page => page && typeof page.text === 'string' && page.text.trim() && page.text.length <= 2500 &&
+    (page.heading == null || (typeof page.heading === 'string' && page.heading.length <= 150)) &&
     (page.emoji == null || (typeof page.emoji === 'string' && page.emoji.length <= 16)) &&
     (page.illustration_prompt == null || (typeof page.illustration_prompt === 'string' && page.illustration_prompt.length <= 600))) &&
   (value.characters == null || (Array.isArray(value.characters) && value.characters.length <= 5 &&

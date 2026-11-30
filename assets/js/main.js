@@ -1,7 +1,7 @@
 import { $, $$, el, state, topics, escapeHTML, THEME_KEY, readStorage, writeStorage, toast, scrollToNode } from './common.js';
 import { addCharacter, showStep, updateChips, validateStep, startMagic, stopMagic, generateStory, jumpToStep, cancelWriting } from './wizard.js';
 import { postStory, normalizeStory } from './api.js';
-import { openStory, flip, bindBookGestures, turnAudio, renderPage, renderPrintPages } from './book.js';
+import { openStory, flip, bindBookGestures, turnAudio, renderPage, renderPrintPages, toggleCover } from './book.js';
 import { toggleNarration, speakCurrentPage, populateVoices } from './narration.js';
 import { renderLibrary, saveLibrary, saveStory, shareStory, copyShareLink, exportLibrary, importLibrary, decodeSharedStory, createCloudShare, deleteCloudShare } from './library.js';
 import { samples, sampleSubtitles } from './samples.js';
@@ -14,6 +14,7 @@ import { bindI18n } from './i18n.js';
 import { icon, hydrateIcons, labelIcon } from './icons.js';
 import { askAction, bindActionDialog } from './dialog.js';
 import { offlineStory, offlineRewrite, canReadOffline } from './offline.js';
+import { projectHash, projectStory } from './project-story.js';
 
 async function rewritePage(style) {
   const story = state.story;
@@ -155,6 +156,7 @@ function init() {
   $('#libraryNav').addEventListener('click', () => { $('#library').classList.add('show'); renderLibrary(); scrollToNode($('#library')); });
   $('#nextButton').addEventListener('click', () => flip(1));
   $('#prevButton').addEventListener('click', () => flip(-1));
+  $('#previewCover').addEventListener('click', toggleCover);
   bindBookGestures();
   $('#soundButton').addEventListener('click', () => {
     state.muted = !state.muted;
@@ -201,7 +203,17 @@ function init() {
     sky.style.setProperty('--sky-y', `${y}px`);
   });
   bindI18n();
-  renderLibrary(); decodeSharedStory();
+  const openProjectFromHash = () => {
+    if (location.hash === projectHash) openStory(projectStory);
+  };
+  window.addEventListener('hashchange', openProjectFromHash);
+  $('#projectBook').addEventListener('click', event => {
+    if (location.hash === projectHash) {
+      event.preventDefault();
+      openProjectFromHash();
+    }
+  });
+  renderLibrary(); decodeSharedStory(); openProjectFromHash();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 

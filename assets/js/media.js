@@ -1,30 +1,41 @@
 import { $, avatars, state, toast } from './common.js';
 import { renderPage, renderPrintPages } from './book.js';
 import { sceneKind } from './scenes.js';
+import { isProjectStory } from './project-story.js';
 
 const art = new WeakMap();
-let checked;
+let checking;
+let artEnabled = false;
 let soundContext;
 let musicGain;
 let nextBar;
 let timer;
 
 export const renderedArt = page => art.get(page);
+export function refreshArtButton() {
+  const page = state.story?.pages[state.pageIndex];
+  $('#aiArt').hidden = !artEnabled || !page || art.has(page) || isProjectStory(state.story);
+}
+
 export function updateMediaOptions() {
-  if (checked) return;
-  const show = async (url, selector) => {
+  if (checking) return;
+  const available = async url => {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(4500) });
-      if (response.ok && (await response.json()).enabled) $(selector).hidden = false;
+      return response.ok && (await response.json()).enabled === true;
     } catch { /* Offline pages use local artwork and voices. */ }
+    return false;
   };
-  checked = Promise.all([show('/api/illustrate', '#aiArt'), show('/api/narrate', '#enhancedVoiceLabel')]);
+  checking = Promise.all([
+    available('/api/illustrate').then(enabled => { artEnabled = enabled; refreshArtButton(); }),
+    available('/api/narrate').then(enabled => { $('#enhancedVoiceLabel').hidden = !enabled; })
+  ]);
 }
 export async function requestArt() {
   const { story, pageIndex } = state;
   const page = story?.pages[pageIndex];
   const button = $('#aiArt');
-  if (!page || art.has(page) || button.disabled) return;
+  if (!page || art.has(page) || isProjectStory(story) || button.disabled) return;
   button.disabled = true;
   toast('Illustrating this page…');
   try {
@@ -37,7 +48,7 @@ export async function requestArt() {
     });
     if (!response.ok) throw new Error('Image unavailable');
     const { image } = await response.json();
-    if (!/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(image)) throw new Error('Invalid image');
+    if (typeof image !== 'string' || !/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image)) throw new Error('Invalid image');
     art.set(page, image);
     if (story === state.story && !state.leaf) {
       if (pageIndex === state.pageIndex) renderPage();

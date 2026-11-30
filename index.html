@@ -96,6 +96,16 @@
           <article><span class="icon-slot" data-icon="book" aria-hidden="true"></span><h3>Read together</h3><p>Turn the pages, listen aloud, or talk through the story questions.</p></article>
         </div>
       </section>
+      <section class="project-feature" id="project" aria-labelledby="project-title">
+        <img class="project-cast" src="/assets/images/project/cast.webp" alt="Pip, Pop and Pam in yellow, blue and green scarves by their solar-powered home" loading="lazy" decoding="async">
+        <div class="project-copy">
+          <p class="section-tag">Grade 5 English reading project</p>
+          <h2 id="project-title">The Three Little Pigs and the Smart Green Home</h2>
+          <p>Follow Pip, Pop and Pam as they plan three different homes, test them against the wind and build a stronger one together.</p>
+          <a class="primary-button" id="projectBook" href="#smart-green-home"><span class="icon-slot" data-icon="book" aria-hidden="true"></span><span>Read the six-page book</span></a>
+          <p class="project-details">A2 English · Read aloud · Free to open</p>
+        </div>
+      </section>
       <section class="book-section" id="reader" aria-labelledby="readerTitle" tabindex="-1">
         <div class="reader-top">
           <div class="reader-meta"><span class="section-tag">Your storybook</span><h2 id="readerTitle">Your story</h2><p id="readerSubtitle">A tale made with heart</p><span id="readerMode" class="reader-mode" hidden>Offline story</span></div>
@@ -105,7 +115,9 @@
         </div>
         <div class="reader-stage">
           <div class="book" id="book">
-            <div class="book-spine"></div>
+            <div class="paper-stack stack-left" aria-hidden="true"></div>
+            <div class="paper-stack stack-right" aria-hidden="true"></div>
+            <div class="book-spine" aria-hidden="true"></div>
             <div class="book-spread" id="bookSpread" tabindex="0" role="group" aria-label="Storybook pages"></div>
             <div class="turn-shadow" id="turnShadow" aria-hidden="true"></div><div class="turn-sheet" id="turnSheet" aria-hidden="true"></div>
             <div class="cover-overlay" id="coverOverlay" aria-hidden="true"><div class="cover-face front"><span class="cover-decoration">✦ · ✧ · ✦</span><span class="moon">☾</span><h3 id="openingTitle">Your story</h3><small id="openingHero"></small></div><div class="cover-face back">✦</div></div>
@@ -117,6 +129,18 @@
           <button class="primary-button" id="nextButton" type="button"><span>Next</span><span class="icon-slot" data-icon="right" aria-hidden="true"></span></button>
         </div>
         <p class="reader-tip">Tap a page or use ← → to turn it · Swipe on your phone</p>
+        <div class="cover-control"><button id="previewCover" type="button" class="soft-button" aria-expanded="false" aria-controls="coverOverlay">Show book cover</button></div>
+        <details id="projectGlossary" class="reader-toolbox project-glossary" hidden>
+          <summary>Six words from the story</summary>
+          <dl>
+            <div><dt>Frame</dt><dd>The strong parts that hold a house up.</dd></div>
+            <div><dt>Joint</dt><dd>A place where two parts meet.</dd></div>
+            <div><dt>Insulation</dt><dd>Material that helps keep a house warm or cool.</dd></div>
+            <div><dt>Solar panel</dt><dd>A device that uses sunlight to make electricity.</dd></div>
+            <div><dt>Rainwater tank</dt><dd>A large container that collects rain.</dd></div>
+            <div><dt>Recycled</dt><dd>Made from old material used again.</dd></div>
+          </dl>
+        </details>
         <div class="reader-settings">
           <details id="listeningTools" class="reader-toolbox" open><summary><span class="icon-slot" data-icon="headphones" aria-hidden="true"></span><span>Listening settings</span></summary>
             <div class="reading-tools">
